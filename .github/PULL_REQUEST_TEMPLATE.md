@@ -1,19 +1,19 @@
 ## Resumo
 
-<!-- Descreva objetivamente o que mudou e por qu?. -->
+<!-- Descreva objetivamente o que mudou e por quê. -->
 
-## Tipo de mudan?a
+## Tipo de mudança
 
-- [ ] Corre??o de bug
+- [ ] Correção de bug
 - [ ] Nova funcionalidade
-- [ ] Melhoria/refatora??o
-- [ ] Documenta??o
-- [ ] Seguran?a
-- [ ] CI/build/depend?ncias
+- [ ] Melhoria/refatoração
+- [ ] Documentação
+- [ ] Segurança
+- [ ] CI/build/dependências
 
 ## Como testar
 
-<!-- Passos, comandos ou cen?rios para validar. -->
+<!-- Passos, comandos ou cenários para validar. -->
 
 ```bash
 npm run check
@@ -23,9 +23,9 @@ npm test
 ## Checklist
 
 - [ ] Rodei `npm run check` e `npm test` localmente.
-- [ ] Atualizei documenta??o/configura??o de exemplo quando necess?rio.
-- [ ] N?o inclu? segredos, tokens, webhooks ou dados sens?veis.
-- [ ] Avaliei impacto de seguran?a e compatibilidade.
+- [ ] Atualizei documentação/configuração de exemplo quando necessário.
+- [ ] Não incluí segredos, tokens, webhooks ou dados sensíveis.
+- [ ] Avaliei impacto de segurança e compatibilidade.
 
 ## Issues relacionadas
 

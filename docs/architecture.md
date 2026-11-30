@@ -57,4 +57,4 @@ scheduler/CLI/dashboard
 - **Sem DB**: estado operacional vem da API do GitHub; cache só em memória.
 - **Backward-compatible config**: evita quebrar installs existentes.
 - **Segredos fora do git**: `config.yml` ignorado; `config.yml.example` versionado.
-- **Falha parcial tolerada**: enriquecimento falha? webhook ainda notifica payload base. Repo falha no digest? reporta erro por repo.
+- **Falha parcial tolerada**: se o enriquecimento falha, o webhook ainda notifica o payload base. Se um repositório falha no digest, o erro é reportado por repositório.

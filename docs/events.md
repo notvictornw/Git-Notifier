@@ -14,12 +14,10 @@ O Git Notifier formata eventos GitHub em embeds Discord (e fallback texto para T
 | issues | issues.js | sim | labels, assignees, milestone, comments |
 | issue_comment | issue_comment.js | sim | comentário em issue/PR com contexto da issue |
 | commit_comment | commit_comment.js | não | comentário em commit |
-| 
-elease | 
-elease.js | não | published/prerelease/draft |
+| release | release.js | não | published/prerelease/draft |
 | create | create.js | não | branch/tag |
 | delete | delete.js | não | branch/tag |
-| ork | ork.js | não | fork criado |
+| fork | fork.js | não | fork criado |
 | watch | watch.js | não | star/watch |
 | discussion | discussion.js | não | discussões |
 | discussion_comment | discussion_comment.js | não | comentários em discussão |

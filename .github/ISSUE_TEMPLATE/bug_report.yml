@@ -6,18 +6,18 @@ body:
   - type: markdown
     attributes:
       value: |
-        Obrigado por reportar. Preencha com o m?ximo de detalhe poss?vel para facilitar a reprodu??o.
+        Obrigado por reportar. Preencha com o máximo de detalhe possível para facilitar a reprodução.
 
-        ?? **N?o inclua segredos** (tokens, webhooks, private keys, config.yml real).
+        ⚠️ **Não inclua segredos** (tokens, webhooks, private keys, config.yml real).
 
   - type: checkboxes
     id: checks
     attributes:
       label: Antes de abrir
       options:
-        - label: Procurei issues existentes e n?o encontrei duplicata.
+        - label: Procurei issues existentes e não encontrei duplicata.
           required: true
-        - label: Estou usando a vers?o mais recente da branch `main` ou a ?ltima release.
+        - label: Estou usando a versão mais recente da branch `main` ou a última release.
           required: true
         - label: Removi/redigi qualquer segredo dos logs e exemplos.
           required: true
@@ -25,7 +25,7 @@ body:
   - type: textarea
     id: description
     attributes:
-      label: Descri??o do bug
+      label: Descrição do bug
       description: O que aconteceu?
       placeholder: Descreva o comportamento observado.
     validations:
@@ -43,7 +43,7 @@ body:
     id: reproduction
     attributes:
       label: Passos para reproduzir
-      description: Passo a passo m?nimo para reproduzir.
+      description: Passo a passo mínimo para reproduzir.
       placeholder: |
         1. Configure ...
         2. Envie webhook ...
@@ -54,14 +54,14 @@ body:
   - type: textarea
     id: logs
     attributes:
-      label: Logs / sa?da relevante
+      label: Logs / saída relevante
       description: Cole logs, stack traces ou respostas HTTP. Remova segredos.
       render: shell
 
   - type: input
     id: version
     attributes:
-      label: Vers?o / commit
+      label: Versão / commit
       placeholder: "ex.: main @ 8dbbea1"
     validations:
       required: true
@@ -81,11 +81,11 @@ body:
   - type: input
     id: node
     attributes:
-      label: Vers?o do Node.js
+      label: Versão do Node.js
       placeholder: "ex.: 22.16.0"
 
   - type: textarea
     id: context
     attributes:
       label: Contexto adicional
-      description: Configura??o relevante (sem segredos), screenshots, hip?teses.
+      description: Configuração relevante (sem segredos), screenshots, hipóteses.

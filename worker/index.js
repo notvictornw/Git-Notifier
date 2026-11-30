@@ -27,7 +27,7 @@ let cachedConfig;
 
 class ConfigError extends Error {}
 
-function loadConfig(env) {
+export function loadConfig(env) {
   const raw = env.CONFIG_YML_CONTENT;
   if (!raw || !raw.trim()) {
     throw new ConfigError('CONFIG_YML_CONTENT is not set on this deployment.');
@@ -44,9 +44,14 @@ function loadConfig(env) {
   }
 
   const repositories = {};
-  for (const [repo, webhookUrl] of Object.entries(parsed?.repositories ?? {})) {
-    if (typeof webhookUrl === 'string' && webhookUrl.trim().startsWith('https://')) {
-      repositories[repo.trim().toLowerCase()] = webhookUrl.trim();
+  for (const [repo, entry] of Object.entries(parsed?.repositories ?? {})) {
+    // Accept both the documented object form ({ discord: <webhook url> }) and
+    // the legacy form where the value is the webhook URL itself.
+    const webhookUrl = typeof entry === 'string'
+      ? entry.trim()
+      : (typeof entry?.discord === 'string' ? entry.discord.trim() : '');
+    if (webhookUrl.startsWith('https://')) {
+      repositories[repo.trim().toLowerCase()] = webhookUrl;
     }
   }
 

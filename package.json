@@ -1,7 +1,7 @@
 {
   "name": "git-notifier",
   "version": "1.0.0",
-  "description": "GitHub webhook gateway + GitHub API enrichment + PR/issue digest bot + repo health dashboard for Discord/Telegram.",
+  "description": "Real-time GitHub -> Discord/Telegram notification gateway (stateless). Cloudflare Worker or Node/Docker.",
   "type": "module",
   "repository": {
     "type": "git",
@@ -31,15 +31,12 @@
   },
   "keywords": [
     "github",
+    "webhook",
     "discord",
     "telegram",
-    "webhook",
-    "github-app",
-    "digest",
-    "dashboard",
-    "express",
-    "node",
-    "integration"
+    "notifications",
+    "cloudflare-workers",
+    "real-time"
   ],
   "author": "",
   "license": "MIT",

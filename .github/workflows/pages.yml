@@ -1,11 +1,14 @@
-name: Deploy demo site
+﻿name: Deploy demo site
 
 on:
   push:
     branches: [main]
     paths:
       - "site/**"
+      - "scripts/export-site-data.mjs"
       - ".github/workflows/pages.yml"
+  schedule:
+    - cron: "17 11 * * *" # daily refresh of public repo data
   workflow_dispatch:
 
 permissions:
@@ -26,6 +29,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Export public repo data
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_OWNER: notvictornw
+          MAX_REPOS: "20"
+        run: node scripts/export-site-data.mjs
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload site

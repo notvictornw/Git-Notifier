@@ -139,7 +139,7 @@ try {
   };
 
   const dashboard = {
-    enabled: asBool(parsed.dashboard?.enabled, true),
+    enabled: asBool(parsed.dashboard?.enabled, false), // off by default: notification-first; enable explicitly for local dashboard
     path: asString(parsed.dashboard?.path || '/dashboard')
   };
 

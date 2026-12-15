@@ -448,14 +448,12 @@
               <div class="mock-top">
                 <div>
                   <h3>📊 Git Notifier — Repo Health Dashboard</h3>
-                  <p>PRs velhos, issues sem label, falhas de Actions, digest e status da API GitHub.</p>
-                  <div class="statusline" id="demo-statusline">Atualizado agora • API pronta</div>
+                  <p>PRs velhos, issues sem label, falhas de Actions, digest e status da API GitHub. <span style="color:#9bc2ff">Dados reais dos repositórios públicos de <strong>@notvictornw</strong>.</span></p>
+                  <div class="statusline" id="demo-statusline">Carregando dados reais…</div>
                 </div>
                 <div class="mock-controls">
                   <select class="mock-select" id="demo-repo" aria-label="Selecionar repositório">
                     <option value="all">Todos os repositórios</option>
-                    <option value="acme/api">acme/api</option>
-                    <option value="acme/webapp">acme/webapp</option>
                   </select>
                   <button class="mock-btn" id="demo-refresh">Atualizar</button>
                   <button class="mock-btn primary" id="demo-send">Enviar digest</button>
@@ -488,25 +486,22 @@
             <div class="demo-panel" id="panel-digest" role="tabpanel" aria-labelledby="tab-digest">
               <div class="digest-layout">
                 <div class="md-preview">
-                  <h3>Digest — acme/api</h3>
+                  <h3>Digest — exemplo (formato real)</h3>
                   <div class="meta">Últimas 24h / PRs stale &gt; 7d, issues &gt; 14d • gerado em 14/12/2026 09:00</div>
                   <div class="summary">
-                    <strong>Open PRs:</strong> 5 (2 stale) &nbsp;•&nbsp; <strong>Open Issues:</strong> 12 (3 stale, 2 sem label) &nbsp;•&nbsp; <strong>Failing actions (24h):</strong> 1
+                    <strong>Open PRs:</strong> 1 &nbsp;•&nbsp; <strong>Open Issues:</strong> 0 &nbsp;•&nbsp; <strong>Failing actions (24h):</strong> 0
                   </div>
-                  <h4>Stale PRs (2)</h4>
+                  <h4>Stale PRs</h4>
                   <ul>
-                    <li><span class="repo-link">#142</span> Migração do auth para OAuth2 — 9d parado, por @marina</li>
-                    <li><span class="repo-link">#137</span> Cache de respostas da API — 12d parado, por @joao (draft)</li>
+                    <li><span class="muted">Nenhum PR stale. Bom sinal.</span></li>
                   </ul>
-                  <h4>Stale Issues (3)</h4>
+                  <h4>Stale Issues</h4>
                   <ul>
-                    <li><span class="repo-link">#88</span> Timeout intermitente no webhook — 21d parado</li>
-                    <li><span class="repo-link">#81</span> Melhorar retry do Telegram — 18d parado</li>
-                    <li><span class="repo-link">#75</span> Documentar variáveis do GitHub App — 15d parado</li>
+                    <li><span class="muted">Nenhuma issue stale.</span></li>
                   </ul>
-                  <h4>Failing Actions (1)</h4>
+                  <h4>Failing Actions</h4>
                   <ul>
-                    <li><span style="color:#f08a8a">CI / test</span> em <span class="mono">main</span> — failure (por @rafa)</li>
+                    <li><span class="muted">Nenhuma falha recente. ✅</span></li>
                   </ul>
                   <h4>Unlabeled Issues (2)</h4>
                   <ul>
@@ -517,7 +512,7 @@
                 <div class="discord-embed">
                   <div class="embed-label">Preview no Discord</div>
                   <div class="embed-card">
-                    <div class="embed-title">📋 Daily Digest — acme/api</div>
+                    <div class="embed-title">📋 Daily Digest — notvictornw/Git-Notifier</div>
                     <div class="embed-desc">Últimas 24h / PRs stale &gt; 7d, issues &gt; 14d</div>
                     <div class="embed-field">
                       <div class="fname">Overview</div>
@@ -545,9 +540,9 @@
                   <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
                   <div class="title">terminal — git-notifier</div>
                 </div>
-<pre><span class="t-prompt">$</span> <span class="t-cmd">npm run health -- acme/api</span>
+<pre><span class="t-prompt">$</span> <span class="t-cmd">npm run health -- notvictornw/Git-Notifier</span>
 
-<span class="t-head">Repo Health — acme/api</span>
+<span class="t-head">Repo Health — notvictornw/Git-Notifier</span>
 <span class="t-dim">Score:</span> <span class="t-warn">68/100</span>  <span class="t-dim">|  generated 2026-12-14T12:00:00Z</span>
 
 <span class="t-dim">Open PRs:</span> 5 (2 stale)  <span class="t-dim">•</span>  <span class="t-dim">Open Issues:</span> 12 (3 stale, 2 unlabeled, 4 no assignee)  <span class="t-dim">•</span>  <span class="t-dim">Failing actions:</span> <span class="t-bad">1</span>
@@ -559,8 +554,8 @@
 <span class="t-head">Failing Actions (1)</span>
 <span class="t-bad">-</span> CI / test <span class="t-dim">`main` — failure</span>
 
-<span class="t-prompt">$</span> <span class="t-cmd">npm run digest:send -- acme/api</span>
-<span class="t-ok">✓</span> Digest gerado para <span class="t-blue">acme/api</span>
+<span class="t-prompt">$</span> <span class="t-cmd">npm run digest:send -- notvictornw/Git-Notifier</span>
+<span class="t-ok">✓</span> Digest gerado para <span class="t-blue">notvictornw/Git-Notifier</span>
 <span class="t-ok">✓</span> Enviado para Discord <span class="t-dim">(webhook configurado)</span>
 <span class="t-ok">✓</span> Enviado para Telegram <span class="t-dim">(chat padrão)</span>
 
@@ -582,7 +577,7 @@
                       <span class="discord-time">Hoje às 14:32</span>
                     </div>
                     <div class="notif-embed pr">
-                      <div class="n-title">🔀 Pull Request aberto — acme/api #143</div>
+                      <div class="n-title">🔀 Pull Request aberto — notvictornw/Git-Notifier #1</div>
                       <div class="n-desc"><strong>Adicionar rate limit por instalação</strong><br>por @marina → <span class="mono">main</span> • pronto para review</div>
                       <div class="notif-fields">
                         <div class="notif-field"><div class="nf-k">Alterações</div><div class="nf-v">+184 / −32 • 6 arquivos • 3 commits</div></div>
@@ -793,8 +788,9 @@ http://localhost:3000/dashboard</pre>
   </footer>
 
   <script>
-    // --- Mock data (mirrors the real dashboard shape) ---
-    const REPORTS = [
+    // --- Live data: exported from GitHub public repos (site/data/live.json) ---
+    // Fallback mock (kept so the page still works offline/file://)
+    const FALLBACK_REPORTS = [
       {
         repo: 'acme/api',
         generatedAt: new Date().toISOString(),
@@ -859,6 +855,9 @@ http://localhost:3000/dashboard</pre>
       }
     ];
 
+    let REPORTS = [];
+    let DATA_SOURCE = { mode: 'loading', exportedAt: null, owner: null };
+
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
@@ -882,6 +881,23 @@ http://localhost:3000/dashboard</pre>
       if (score >= 80) return 'ok';
       if (score >= 60) return 'warn';
       return 'bad';
+    }
+
+    function currentSelection() {
+      const sel = document.getElementById('demo-repo');
+      return sel ? sel.value : 'all';
+    }
+
+    function populateRepoSelect(reports) {
+      const sel = document.getElementById('demo-repo');
+      if (!sel) return;
+      const prev = sel.value || 'all';
+      const opts = ['<option value="all">Todos os repositórios</option>']
+        .concat(reports.map(r => `<option value="${esc(r.repo)}">${esc(r.repo)}</option>`));
+      sel.innerHTML = opts.join('');
+      // restore selection if still present
+      const has = Array.from(sel.options).some(o => o.value === prev);
+      sel.value = has ? prev : 'all';
     }
 
     function renderDashboard(repoName) {
@@ -919,7 +935,7 @@ http://localhost:3000/dashboard</pre>
         stalePrs,
         pr => `<tr>
           <td><span class="repo-link">${esc(pr.repo)}</span></td>
-          <td class="mono">#${esc(pr.number)}</td>
+          <td class="mono"><a href="${esc(pr.url||'#')}" target="_blank" rel="noopener noreferrer" style="color:inherit">#${esc(pr.number)}</a></td>
           <td>${esc(pr.title)} ${pr.draft ? '<span class="pill">draft</span>' : ''}</td>
           <td class="muted">@${esc(pr.author)}</td>
           <td><span class="pill ${pr.idleDays >= 10 ? 'bad' : 'warn'}">${esc(pr.idleDays)}d</span></td>
@@ -932,7 +948,7 @@ http://localhost:3000/dashboard</pre>
         issuesDedup,
         i => `<tr>
           <td><span class="repo-link">${esc(i.repo)}</span></td>
-          <td class="mono">#${esc(i.number)}</td>
+          <td class="mono"><a href="${esc(i.url||'#')}" target="_blank" rel="noopener noreferrer" style="color:inherit">#${esc(i.number)}</a></td>
           <td>${esc(i.title)}</td>
           <td>${i.kind === 'stale' ? '<span class="pill warn">stale</span>' : '<span class="pill">unlabeled</span>'}</td>
           <td class="muted">${esc(i.idleDays)}d</td>
@@ -945,7 +961,7 @@ http://localhost:3000/dashboard</pre>
         failing,
         r => `<tr>
           <td><span class="repo-link">${esc(r.repo)}</span></td>
-          <td>${esc(r.name)}</td>
+          <td><a href="${esc(r.url||'#')}" target="_blank" rel="noopener noreferrer" style="color:inherit">${esc(r.name)}</a></td>
           <td class="mono">${esc(r.branch)}</td>
           <td><span class="pill bad">${esc(r.conclusion || '-')}</span></td>
           <td class="muted">${fmtDate(r.updatedAt)}</td>
@@ -962,7 +978,7 @@ http://localhost:3000/dashboard</pre>
           const cls = ok ? 'ok' : bad ? 'bad' : 'warn';
           return `<tr>
             <td><span class="repo-link">${esc(r.repo)}</span></td>
-            <td>${esc(r.name)}</td>
+            <td><a href="${esc(r.url||'#')}" target="_blank" rel="noopener noreferrer" style="color:inherit">${esc(r.name)}</a></td>
             <td class="mono">${esc(r.branch)}</td>
             <td><span class="pill ${cls}">${esc(r.conclusion || r.status || '-')}</span></td>
             <td class="muted">${fmtDate(r.updatedAt)}</td>
@@ -971,8 +987,13 @@ http://localhost:3000/dashboard</pre>
         'Sem execuções recentes.'
       );
 
+      const srcLabel = DATA_SOURCE.mode === 'live'
+        ? ('Dados reais do GitHub • exportado ' + fmtDate(DATA_SOURCE.exportedAt))
+        : DATA_SOURCE.mode === 'loading'
+          ? 'Carregando dados reais…'
+          : 'Dados de exemplo (fallback)';
       document.getElementById('demo-statusline').textContent =
-        'Atualizado ' + new Date().toLocaleString('pt-BR') + ' • API pronta • ' + selected.length + ' repositório(s)';
+        srcLabel + ' • ' + selected.length + ' repositório(s)';
     }
 
     function renderTable(targetId, cols, rows, rowFn, emptyMsg) {
@@ -983,6 +1004,33 @@ http://localhost:3000/dashboard</pre>
       }
       el.innerHTML = '<table><thead><tr>' + cols.map(c=>`<th>${esc(c)}</th>`).join('') + '</tr></thead><tbody>'
         + rows.map(rowFn).join('') + '</tbody></table>';
+    }
+
+    async function loadLiveData() {
+      const status = document.getElementById('demo-statusline');
+      try {
+        const res = await fetch('./data/live.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const reports = Array.isArray(data.reports) ? data.reports : [];
+        if (!reports.length) throw new Error('sem reports');
+        REPORTS = reports;
+        DATA_SOURCE = { mode: 'live', exportedAt: data.exportedAt || null, owner: data.owner || null };
+        populateRepoSelect(REPORTS);
+        renderDashboard(currentSelection());
+        if (status) {
+          const when = data.exportedAt ? new Date(data.exportedAt).toLocaleString('pt-BR') : 'agora';
+          const who = data.owner ? ('@' + data.owner) : 'GitHub';
+          status.textContent = 'Dados reais (públicos) de ' + who + ' — ' + REPORTS.length + ' repositório(s) — atualizado em ' + when;
+        }
+      } catch (err) {
+        console.warn('[demo] live data unavailable, using fallback:', err);
+        REPORTS = FALLBACK_REPORTS.slice();
+        DATA_SOURCE = { mode: 'fallback', exportedAt: null, owner: null };
+        populateRepoSelect(REPORTS);
+        renderDashboard(currentSelection());
+        if (status) status.textContent = 'Dados de exemplo (não foi possível carregar o export ao vivo) • ' + REPORTS.length + ' repositório(s)';
+      }
     }
 
     // Tabs
@@ -996,10 +1044,11 @@ http://localhost:3000/dashboard</pre>
 
     // Controls
     document.getElementById('demo-repo').addEventListener('change', (e) => renderDashboard(e.target.value));
-    document.getElementById('demo-refresh').addEventListener('click', () => {
+    document.getElementById('demo-refresh').addEventListener('click', async () => {
       const btn = document.getElementById('demo-refresh');
       btn.disabled = true; btn.textContent = 'Atualizando...';
-      setTimeout(() => { renderDashboard(document.getElementById('demo-repo').value); btn.disabled = false; btn.textContent = 'Atualizar'; }, 450);
+      await loadLiveData();
+      btn.disabled = false; btn.textContent = 'Atualizar';
     });
     document.getElementById('demo-send').addEventListener('click', () => {
       const btn = document.getElementById('demo-send');
@@ -1012,8 +1061,12 @@ http://localhost:3000/dashboard</pre>
       }, 700);
     });
 
-    // Initial render
-    renderDashboard('all');
+    // Initial render (loads real data from ./data/live.json)
+    (async () => {
+      populateRepoSelect(FALLBACK_REPORTS);
+      renderDashboard('all');
+      await loadLiveData();
+    })();
   </script>
 </body>
 </html>

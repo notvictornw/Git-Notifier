@@ -1,165 +1,135 @@
 # Git Notifier
 
-Gateway de webhooks do GitHub para Discord e Telegram, com enriquecimento via GitHub API, digest e painel de saúde de repositórios.
+Gateway **stateless** e em tempo real: recebe webhooks do GitHub e envia notificações para **Discord** e/ou **Telegram**. Sem dashboard próprio, sem banco, sem estado — só o encaminhamento da notificação.
 
-O projeto recebe webhooks do GitHub em um servidor Express (ou em uma variante Cloudflare Worker), valida a assinatura HMAC (`X-Hub-Signature-256`), identifica o repositório configurado, formata o evento e envia a notificação. Quando a API do GitHub está configurada (token ou GitHub App), os handlers podem adicionar contexto como checks, diff, reviewers e labels.
+- **Tempo real**: o GitHub chama seu endpoint no momento do evento (webhook push).
+- **Grátis para rodar**: funciona no free tier do Cloudflare Workers (ou Docker/VPS).
+- **Plug-and-play**: você configura 3 coisas (secret, URL do Discord/Telegram, webhook do GitHub) e pronto.
+- **Foco em notificação**. Se você quiser um site/painel, o projeto exporta dados em JSON (`scripts/export-site-data.mjs`) que você pode consumir no seu próprio site — o [`site/`](./site/) deste repositório é um exemplo (demo: https://notvictornw.github.io/Git-Notifier/).
 
-## O que inclui
+## Como funciona
 
-- **Webhook GitHub**: endpoint `POST /github` com validação de assinatura e roteamento por repositório.
-- **Notificações**: envio para Discord e/ou Telegram por mapeamento de repositório.
-- **Enriquecimento (opcional)**: consultas à GitHub API (REST/GraphQL, PAT ou GitHub App) para complementar eventos.
-- **Digest**: resumo de PRs/issues/workflows por período (`/api/digest`, agendador opcional).
-- **Health/dashboard**: status JSON em `/`, painel em `/dashboard` (quando habilitado) e APIs `/api/status`, `/api/repos`, `/api/overview`, `/api/repos/:name/health`, `/api/digest`.
-- **CLI**: `health`, `digest` e `repos` (saída texto ou `--json`; `digest --send` envia).
-- **Worker Cloudflare**: entrada `worker/index.js` para roteamento de webhook com a mesma formatação de handlers.
+```
+GitHub (webhook) -> seu endpoint (/webhooks/github) -> Discord / Telegram
+```
 
-## Requisitos
+O endpoint valida a assinatura HMAC (`X-Hub-Signature-256`) com o seu secret e só então entrega a mensagem. Os mesmos formatadores de evento são usados nos dois modos de execução.
 
-- Node.js `>= 22` (ver `package.json`)
-- Um webhook do GitHub apontando para o servidor
-- Pelo menos um destino: webhook do Discord ou bot/chat do Telegram
+## Quickstart A — Cloudflare Worker (recomendado: grátis, tempo real, sem servidor)
 
-## Início rápido
+Roda no free tier (100k req/dia, muito acima do volume de webhooks). Não precisa de máquina ligada.
+
+**1. Pré-requisitos:** Node >= 22 e uma conta Cloudflare (free).
+
+**2. Clone e instale:**
+```bash
+git clone https://github.com/notvictornw/Git-Notifier.git
+cd Git-Notifier
+npm ci
+```
+
+**3. Crie o `config.yml`** a partir do exemplo e edite:
+```bash
+cp config.yml.example config.yml
+```
+```yaml
+github:
+  secret: "uma-senha-longa-aleatoria"   # mesma senha que você vai colocar no GitHub
+
+# Opcional: destino Telegram global
+# telegram:
+#   botToken: "123456:ABC-DEF..."
+#   chatId: "-1001234567890"
+
+repositories:
+  "seu-usuario/seu-repo":
+    discord: "https://discord.com/api/webhooks/XXX/YYY"  # webhook do canal Discord
+    # telegram: "-1001234567890"   # opcional: também envia pro Telegram
+```
+
+**4. Publique o Worker e envie o config como secret:**
+```bash
+npx wrangler login
+npm run build:worker
+npx wrangler deploy
+npx wrangler secret put CONFIG_YML_CONTENT < config.yml
+```
+Anote a URL do worker (ex.: `https://git-notifier.<sua-conta>.workers.dev`).
+
+**5. Configure o webhook no GitHub** (para cada repo que você mapeou):
+- Repo → **Settings → Webhooks → Add webhook**
+- **Payload URL:** `https://git-notifier.<sua-conta>.workers.dev/webhooks/github`
+- **Content type:** `application/json`
+- **Secret:** a mesma senha do `github.secret`
+- **Which events:** “Send me everything” (ou selecione os eventos que quiser)
+- Salve. O GitHub envia um `ping` — você deve receber a confirmação no Discord/Telegram.
+
+Pronto. A partir daí cada evento chega em tempo real.
+
+> Variáveis opcionais do Worker: `NOTIFY_BRANCHES` (CSV, default `main`; deixe vazio para aceitar qualquer branch nos eventos de push/workflow) e `MAX_DISCORD_EMBEDS_PER_MESSAGE` (default `10`).
+
+## Quickstart B — Docker / Node (VPS ou host de container)
+
+Modo completo (Node). Útil se você quer rodar em VPS/Render/Fly/Railway/Coolify ou junto de outros serviços.
 
 ```bash
 git clone https://github.com/notvictornw/Git-Notifier.git
 cd Git-Notifier
-npm install
-cp .env.example .env
+cp config.yml.example config.yml   # edite secret + repositories
+docker compose up -d               # sobe na porta 3000
+```
+
+O endpoint fica em `http://SEU-HOST:3000/webhooks/github`. Exponha-o (proxy/reverse proxy/túnel) e cadastre essa URL no webhook do GitHub (mesmo passo 5 acima).
+
+Sem Docker:
+```bash
+npm ci
 cp config.yml.example config.yml
-npm run dev
+npm run start                      # PORT=3000 por padrão
 ```
 
-O servidor sobe por padrão na porta `3000` (`PORT`). Endpoints locais úteis:
+> O servidor Node também traz endpoints opcionais de health/digest/dashboard (`dashboard.enabled: true` no config), mas o foco do projeto é notificação. Para tempo real grátis e sem manutenção, prefira o Worker (Quickstart A).
 
-- `GET /` — status do serviço (GitHub/config/Telegram/digest/dashboard/repos)
-- `POST /github` — recebe webhooks do GitHub
-- `GET /dashboard` — painel web (quando `dashboard.enabled: true`)
-- `GET /api/repos` — repositórios configurados
-- `GET /api/health?repo=owner/repo` — relatório de saúde
-- `GET /api/digest?repo=owner/repo&format=json` — digest (use `send=true` para enviar)
+## Configuração (`config.yml`)
 
-## Configuração
+Veja [`config.yml.example`](./config.yml.example) (comentado). Campos principais:
 
-### Variáveis de ambiente (`.env`)
+- `github.secret` (**obrigatório**): valida a assinatura do webhook.
+- `repositories`: mapa `"owner/repo"` → destino.
+  - string: URL do webhook do Discord (forma curta, compatível);
+  - objeto: `{ discord, telegram, notifications }` (recomendado).
+- `telegram.botToken` / `telegram.chatId`: padrão para Telegram (ou por repo).
+- `notifications`: filtros globais/por repo (`only`, `ignore`, `severities`, menções, quiet hours).
 
-- `GITHUB_WEBHOOK_SECRET` (obrigatório): segredo do webhook GitHub.
-- `PORT` (opcional, padrão `3000`).
-- `CONFIG_PATH` (opcional): caminho para o YAML.
-- `GITHUB_TOKEN` (opcional): PAT para enriquecimento/API.
-- `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY_PATH` (ou `GITHUB_APP_PRIVATE_KEY`), `GITHUB_APP_INSTALLATION_ID` (opcionais): autenticação como GitHub App.
-- `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (opcionais): fallback/global do Telegram.
-- `DIGEST_ENABLED`, `DIGEST_CRON`, `DIGEST_TIMEZONE`, `DASHBOARD_ENABLED` (opcionais).
+Segredos: nunca commite `config.yml` com valores reais. No Worker o config vai como secret (`CONFIG_YML_CONTENT`); no Node/Docker use `config.yml` montado ou variáveis de ambiente (`.env.example`).
 
-### `config.yml`
+## Eventos suportados
 
-O `config.yml` define os repositórios monitorados e opções de digest/dashboard. Exemplo mínimo:
+`push`, `pull_request`, `pull_request_review`, `pull_request_review_comment`, `issues`, `issue_comment`, `release`, `create`, `delete`, `fork`, `watch` (star), `workflow_run`, `workflow_job`, `check_run`, `check_suite`, `discussion`, `discussion_comment`, `deployment`, `deployment_status`, `dependabot_alert`, `secret_scanning_alert`, `ping` e mais (ver `src/handlers/`). Selecione “Send me everything” no GitHub para cobrir tudo.
 
-```yaml
-github:
-  secret: "troque-este-segredo"
+## Usar os dados em um site próprio (sem dashboard embutido)
 
-repositories:
-  "owner/repo":
-    discord: "https://discord.com/api/webhooks/..."
-    digest: true
-    health: true
-
-digest:
-  enabled: false
-  cron: "0 9 * * 1-5"
-  timezone: "UTC"
-
-dashboard:
-  enabled: true
-  path: "/dashboard"
-```
-
-Veja o exemplo completo em [`config.yml.example`](./config.yml.example) e os detalhes em [docs/configuration.md](./docs/configuration.md).
-
-## CLI
+Este projeto não hospeda dashboard. Em vez disso, ele **exporta dados** para você montar o que quiser:
 
 ```bash
-# listar repositórios configurados
-node src/cli.js repos
-
-# saúde (todos ou um repo)
-npm run health
-node src/cli.js health owner/repo --json
-
-# digest
-npm run digest
-node src/cli.js digest owner/repo --json
-node src/cli.js digest --send
+# gera site/data/live.json com saúde dos seus repos públicos
+GITHUB_OWNER=seu-usuario node scripts/export-site-data.mjs
 ```
 
-## Demo estática (site/)
+O formato é um JSON com `exportedAt`, `owner` e `reports[]` (score, métricas de PRs/issues/workflows, listas). O [`site/`](./site/) deste repo é um exemplo real que consome `./data/live.json` (demo estática no GitHub Pages). Você pode copiar o padrão para qualquer site (Next.js/Astro/Vite/HTML).
 
-A pasta [`site/`](./site/) contém uma demo estática do projeto (HTML/CSS/JS) com dados de exemplo, usada para apresentação/GitHub Pages. O workflow [`.github/workflows/pages.yml`](./.github/workflows/pages.yml) publica `site/`.
+Para manter o JSON atualizado no seu próprio repo, agende um workflow (cron) que rode o script e publique/commite o `live.json` (o workflow deste repo faz isso a cada 6h).
 
-## Estrutura do projeto
-
-```text
-.
-├── src/
-│   ├── app.js                 # servidor Express
-│   ├── cli.js                 # CLI (health/digest/repos)
-│   ├── setup.js               # setup interativo
-│   ├── config/                # carregamento de env/YAML
-│   ├── handlers/              # formatadores de eventos GitHub
-│   ├── middleware/            # assinatura, validação, erros, logger
-│   ├── routes/                # github, digest, health, dashboard/api
-│   ├── services/              # github, enrich, notifier, digest, health, scheduler
-│   └── utilities/
-├── worker/                    # variante Cloudflare Worker
-├── site/                      # demo estática (GitHub Pages)
-├── docs/                      # documentação
-├── tests/                     # testes (node:test)
-├── .github/                   # workflows e templates
-├── config.yml.example
-├── .env.example
-├── Dockerfile
-├── docker-compose.yml
-└── README.md
-```
-
-## Docker
+## Desenvolvimento
 
 ```bash
-docker compose up --build
+npm test          # testes (node --test)
+npm run check     # checagem de sintaxe
+npm run build:worker
 ```
 
-Ou build manual:
-
-```bash
-docker build -t git-notifier .
-docker run --rm -p 3000:3000 --env-file .env -v ${PWD}/config.yml:/app/config.yml:ro git-notifier
-```
-
-## Testes
-
-```bash
-npm test
-npm run check
-```
-
-## Documentação
-
-- [Getting Started](./docs/getting_started.md)
-- [Configuration](./docs/configuration.md)
-- [API](./docs/api.md)
-- [Architecture](./docs/architecture.md)
-- [GitHub Setup](./docs/github_setup.md)
-- [Supported Events](./docs/events.md)
-- [Local Development](./docs/local_development.md)
-- [Docker Deployment](./docs/deployment_docker.md)
-- [Troubleshooting](./docs/troubleshooting.md)
-
-## Contribuindo
-
-Veja [CONTRIBUTING.md](./CONTRIBUTING.md). Código de conduta: [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md). Suporte: [SUPPORT.md](./SUPPORT.md).
+Estrutura: `src/handlers/` (formatadores de evento), `worker/` (entrada Cloudflare), `src/` (servidor Node/adapters), `scripts/export-site-data.mjs` (export de dados).
 
 ## Licença
 
-[MIT](./LICENSE) © notvictornw
+[MIT](./LICENSE) — © notvictornw

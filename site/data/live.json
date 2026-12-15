@@ -1,0 +1,830 @@
+{
+  "exportedAt": "2026-12-15T15:39:11.187Z",
+  "source": "github-public-repos",
+  "owner": "notvictornw",
+  "stalePrDays": 7,
+  "staleIssueDays": 14,
+  "reports": [
+    {
+      "repo": "notvictornw/Git-Notifier",
+      "generatedAt": "2026-12-15T15:39:07.512Z",
+      "score": 100,
+      "info": {
+        "description": "",
+        "defaultBranch": "main",
+        "stars": 0,
+        "forks": 0,
+        "openIssuesCount": 1,
+        "pushedAt": "2026-12-15T15:28:06Z",
+        "url": "https://github.com/notvictornw/Git-Notifier",
+        "private": false,
+        "archived": false,
+        "language": "JavaScript"
+      },
+      "metrics": {
+        "openPrs": 1,
+        "stalePrs": 0,
+        "openIssues": 0,
+        "staleIssues": 0,
+        "unlabeledIssues": 0,
+        "noAssigneeIssues": 0,
+        "failingRuns": 0
+      },
+      "stalePrs": [],
+      "staleIssues": [],
+      "unlabeledIssues": [],
+      "noAssigneeIssues": [],
+      "failingRuns": [],
+      "recentRuns": [
+        {
+          "id": 49576272832,
+          "name": "npm_and_yarn in /. for minimatch, minimatch - Update #1792648155",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/Git-Notifier/actions/runs/49576272832",
+          "createdAt": "2026-12-15T15:28:18Z",
+          "updatedAt": "2026-12-15T15:28:59Z",
+          "actor": "dependabot[bot]"
+        },
+        {
+          "id": 49576235116,
+          "name": "CodeQL",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/Git-Notifier/actions/runs/49576235116",
+          "createdAt": "2026-12-15T15:28:08Z",
+          "updatedAt": "2026-12-15T15:29:14Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 49576234967,
+          "name": "CI",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/Git-Notifier/actions/runs/49576234967",
+          "createdAt": "2026-12-15T15:28:08Z",
+          "updatedAt": "2026-12-15T15:28:21Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 49576234926,
+          "name": "Deploy demo site",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/Git-Notifier/actions/runs/49576234926",
+          "createdAt": "2026-12-15T15:28:08Z",
+          "updatedAt": "2026-12-15T15:28:29Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 49573667857,
+          "name": "CI",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/Git-Notifier/actions/runs/49573667857",
+          "createdAt": "2026-12-15T15:16:37Z",
+          "updatedAt": "2026-12-15T15:17:04Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 49573667776,
+          "name": "CodeQL",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/Git-Notifier/actions/runs/49573667776",
+          "createdAt": "2026-12-15T15:16:37Z",
+          "updatedAt": "2026-12-15T15:17:35Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 49445019905,
+          "name": "CodeQL",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/Git-Notifier/actions/runs/49445019905",
+          "createdAt": "2026-12-15T02:14:05Z",
+          "updatedAt": "2026-12-15T02:14:57Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 49381228749,
+          "name": "CI",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/Git-Notifier/actions/runs/49381228749",
+          "createdAt": "2026-12-14T20:09:06Z",
+          "updatedAt": "2026-12-14T20:09:27Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 49381228650,
+          "name": "CodeQL",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/Git-Notifier/actions/runs/49381228650",
+          "createdAt": "2026-12-14T20:09:06Z",
+          "updatedAt": "2026-12-14T20:10:48Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 49284525307,
+          "name": "CodeQL",
+          "branch": "dependabot/npm_and_yarn/helmet-9.0.0",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/Git-Notifier/actions/runs/49284525307",
+          "createdAt": "2026-12-14T12:18:43Z",
+          "updatedAt": "2026-12-14T12:19:42Z",
+          "actor": "dependabot[bot]"
+        }
+      ],
+      "openPrs": [
+        {
+          "number": 8,
+          "title": "deps(deps): bump helmet from 8.3.0 to 9.0.0",
+          "url": "https://github.com/notvictornw/Git-Notifier/pull/8",
+          "author": "dependabot[bot]",
+          "createdAt": "2026-12-14T12:18:38Z",
+          "updatedAt": "2026-12-14T12:18:57Z",
+          "ageDays": 1,
+          "idleDays": 1,
+          "draft": false
+        }
+      ]
+    },
+    {
+      "repo": "notvictornw/chess-platform",
+      "generatedAt": "2026-12-15T15:39:08.113Z",
+      "score": 80,
+      "info": {
+        "description": "Browser chess platform with a custom TypeScript engine, analysis board, PGN/FEN, and game review.",
+        "defaultBranch": "main",
+        "stars": 0,
+        "forks": 0,
+        "openIssuesCount": 0,
+        "pushedAt": "2026-12-14T06:54:55Z",
+        "url": "https://github.com/notvictornw/chess-platform",
+        "private": false,
+        "archived": false,
+        "language": "TypeScript"
+      },
+      "metrics": {
+        "openPrs": 0,
+        "stalePrs": 0,
+        "openIssues": 0,
+        "staleIssues": 0,
+        "unlabeledIssues": 0,
+        "noAssigneeIssues": 0,
+        "failingRuns": 4
+      },
+      "stalePrs": [],
+      "staleIssues": [],
+      "unlabeledIssues": [],
+      "noAssigneeIssues": [],
+      "failingRuns": [
+        {
+          "id": 49229135616,
+          "name": "CI",
+          "branch": "dependabot/npm_and_yarn/npm_and_yarn-fa0e04ea13",
+          "status": "completed",
+          "conclusion": "failure",
+          "url": "https://github.com/notvictornw/chess-platform/actions/runs/49229135616",
+          "createdAt": "2026-12-14T06:42:17Z",
+          "updatedAt": "2026-12-14T06:43:14Z",
+          "actor": "dependabot[bot]"
+        },
+        {
+          "id": 49228954369,
+          "name": "npm_and_yarn in /. for @vitest/mocker, @vitest/mocker, esbuild, tinypool, tinypool, undici, undici, undici, undici, undici, undici, undici, undici, vite, vite, vite, vite, vite, vite, vite, vite, vite, vitest, vitest, vitest, vitest, ws - Update #1787521169",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "failure",
+          "url": "https://github.com/notvictornw/chess-platform/actions/runs/49228954369",
+          "createdAt": "2026-12-14T06:40:56Z",
+          "updatedAt": "2026-12-14T06:42:17Z",
+          "actor": "dependabot[bot]"
+        },
+        {
+          "id": 49228923058,
+          "name": "CI",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "failure",
+          "url": "https://github.com/notvictornw/chess-platform/actions/runs/49228923058",
+          "createdAt": "2026-12-14T06:40:42Z",
+          "updatedAt": "2026-12-14T06:41:35Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 49227102788,
+          "name": "npm_and_yarn in /. for @vitest/mocker, @vitest/mocker, esbuild, tinypool, tinypool, undici, undici, vite, vite, vite, vite, vite, vite, vite, vite, vitest, vitest, vitest, vitest - Update #1787450081",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "failure",
+          "url": "https://github.com/notvictornw/chess-platform/actions/runs/49227102788",
+          "createdAt": "2026-12-14T06:27:13Z",
+          "updatedAt": "2026-12-14T06:28:26Z",
+          "actor": "dependabot[bot]"
+        }
+      ],
+      "recentRuns": [
+        {
+          "id": 49230836416,
+          "name": "Deploy to GitHub Pages",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/chess-platform/actions/runs/49230836416",
+          "createdAt": "2026-12-14T06:54:58Z",
+          "updatedAt": "2026-12-14T06:55:40Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 49230836315,
+          "name": "CI",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/chess-platform/actions/runs/49230836315",
+          "createdAt": "2026-12-14T06:54:57Z",
+          "updatedAt": "2026-12-14T06:55:35Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 49229694253,
+          "name": "CI",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/chess-platform/actions/runs/49229694253",
+          "createdAt": "2026-12-14T06:46:25Z",
+          "updatedAt": "2026-12-14T06:47:03Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 49229135616,
+          "name": "CI",
+          "branch": "dependabot/npm_and_yarn/npm_and_yarn-fa0e04ea13",
+          "status": "completed",
+          "conclusion": "failure",
+          "url": "https://github.com/notvictornw/chess-platform/actions/runs/49229135616",
+          "createdAt": "2026-12-14T06:42:17Z",
+          "updatedAt": "2026-12-14T06:43:14Z",
+          "actor": "dependabot[bot]"
+        },
+        {
+          "id": 49228954369,
+          "name": "npm_and_yarn in /. for @vitest/mocker, @vitest/mocker, esbuild, tinypool, tinypool, undici, undici, undici, undici, undici, undici, undici, undici, vite, vite, vite, vite, vite, vite, vite, vite, vite, vitest, vitest, vitest, vitest, ws - Update #1787521169",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "failure",
+          "url": "https://github.com/notvictornw/chess-platform/actions/runs/49228954369",
+          "createdAt": "2026-12-14T06:40:56Z",
+          "updatedAt": "2026-12-14T06:42:17Z",
+          "actor": "dependabot[bot]"
+        },
+        {
+          "id": 49228923058,
+          "name": "CI",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "failure",
+          "url": "https://github.com/notvictornw/chess-platform/actions/runs/49228923058",
+          "createdAt": "2026-12-14T06:40:42Z",
+          "updatedAt": "2026-12-14T06:41:35Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 49227359790,
+          "name": "npm_and_yarn in /. for @vitest/mocker, @vitest/mocker, esbuild, tinypool, tinypool, undici, undici, undici, undici, undici, undici, undici, undici, vite, vite, vite, vite, vite, vite, vite, vite, vite, vitest, vitest, vitest, vitest, ws - Update #1787459171",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/chess-platform/actions/runs/49227359790",
+          "createdAt": "2026-12-14T06:29:10Z",
+          "updatedAt": "2026-12-14T06:30:10Z",
+          "actor": "dependabot[bot]"
+        },
+        {
+          "id": 49227102788,
+          "name": "npm_and_yarn in /. for @vitest/mocker, @vitest/mocker, esbuild, tinypool, tinypool, undici, undici, vite, vite, vite, vite, vite, vite, vite, vite, vitest, vitest, vitest, vitest - Update #1787450081",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "failure",
+          "url": "https://github.com/notvictornw/chess-platform/actions/runs/49227102788",
+          "createdAt": "2026-12-14T06:27:13Z",
+          "updatedAt": "2026-12-14T06:28:26Z",
+          "actor": "dependabot[bot]"
+        }
+      ],
+      "openPrs": []
+    },
+    {
+      "repo": "notvictornw/register",
+      "generatedAt": "2026-12-15T15:39:08.647Z",
+      "score": 100,
+      "info": {
+        "description": "Grab your own sweet-looking '.is-a.dev' subdomain.",
+        "defaultBranch": "main",
+        "stars": 0,
+        "forks": 0,
+        "openIssuesCount": 0,
+        "pushedAt": "2026-12-06T17:21:43Z",
+        "url": "https://github.com/notvictornw/register",
+        "private": false,
+        "archived": false,
+        "language": "JavaScript"
+      },
+      "metrics": {
+        "openPrs": 0,
+        "stalePrs": 0,
+        "openIssues": 0,
+        "staleIssues": 0,
+        "unlabeledIssues": 0,
+        "noAssigneeIssues": 0,
+        "failingRuns": 0
+      },
+      "stalePrs": [],
+      "staleIssues": [],
+      "unlabeledIssues": [],
+      "noAssigneeIssues": [],
+      "failingRuns": [],
+      "recentRuns": [
+        {
+          "id": 49512299692,
+          "name": "Stale",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/notvictornw/register/actions/runs/49512299692",
+          "createdAt": "2026-12-15T09:52:14Z",
+          "updatedAt": "2026-12-15T09:52:22Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 49206252489,
+          "name": "Stale",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/notvictornw/register/actions/runs/49206252489",
+          "createdAt": "2026-12-14T03:34:25Z",
+          "updatedAt": "2026-12-14T03:34:36Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 49107476626,
+          "name": "Prettier",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/notvictornw/register/actions/runs/49107476626",
+          "createdAt": "2026-12-13T12:06:35Z",
+          "updatedAt": "2026-12-13T12:06:36Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 49065132803,
+          "name": "Stale",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/notvictornw/register/actions/runs/49065132803",
+          "createdAt": "2026-12-13T04:09:03Z",
+          "updatedAt": "2026-12-13T04:09:04Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 48936950921,
+          "name": "Stale",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/notvictornw/register/actions/runs/48936950921",
+          "createdAt": "2026-12-12T05:34:45Z",
+          "updatedAt": "2026-12-12T05:34:46Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 48722008891,
+          "name": "Stale",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/notvictornw/register/actions/runs/48722008891",
+          "createdAt": "2026-12-11T05:37:03Z",
+          "updatedAt": "2026-12-11T05:37:04Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 48458750469,
+          "name": "Stale",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/notvictornw/register/actions/runs/48458750469",
+          "createdAt": "2026-12-10T02:43:20Z",
+          "updatedAt": "2026-12-10T02:43:21Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 48186062842,
+          "name": "Stale",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/notvictornw/register/actions/runs/48186062842",
+          "createdAt": "2026-12-08T23:22:33Z",
+          "updatedAt": "2026-12-08T23:22:34Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 47964445803,
+          "name": "Stale",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/notvictornw/register/actions/runs/47964445803",
+          "createdAt": "2026-12-08T01:39:55Z",
+          "updatedAt": "2026-12-08T01:39:56Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 47695920282,
+          "name": "Stale",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/notvictornw/register/actions/runs/47695920282",
+          "createdAt": "2026-12-06T20:10:11Z",
+          "updatedAt": "2026-12-06T20:10:12Z",
+          "actor": "notvictornw"
+        }
+      ],
+      "openPrs": []
+    },
+    {
+      "repo": "notvictornw/notvictornw",
+      "generatedAt": "2026-12-15T15:39:09.131Z",
+      "score": 100,
+      "info": {
+        "description": "",
+        "defaultBranch": "main",
+        "stars": 0,
+        "forks": 0,
+        "openIssuesCount": 0,
+        "pushedAt": "2026-12-04T14:38:33Z",
+        "url": "https://github.com/notvictornw/notvictornw",
+        "private": false,
+        "archived": false,
+        "language": "Python"
+      },
+      "metrics": {
+        "openPrs": 0,
+        "stalePrs": 0,
+        "openIssues": 0,
+        "staleIssues": 0,
+        "unlabeledIssues": 0,
+        "noAssigneeIssues": 0,
+        "failingRuns": 0
+      },
+      "stalePrs": [],
+      "staleIssues": [],
+      "unlabeledIssues": [],
+      "noAssigneeIssues": [],
+      "failingRuns": [],
+      "recentRuns": [
+        {
+          "id": 49406664038,
+          "name": "Refresh README metrics",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/notvictornw/actions/runs/49406664038",
+          "createdAt": "2026-12-14T22:16:23Z",
+          "updatedAt": "2026-12-14T22:16:39Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 49215731664,
+          "name": "Refresh README metrics",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/notvictornw/actions/runs/49215731664",
+          "createdAt": "2026-12-14T04:56:07Z",
+          "updatedAt": "2026-12-14T04:56:23Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 49112927783,
+          "name": "Refresh README metrics",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/notvictornw/actions/runs/49112927783",
+          "createdAt": "2026-12-13T13:03:08Z",
+          "updatedAt": "2026-12-13T13:03:22Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 49042782771,
+          "name": "Refresh README metrics",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/notvictornw/actions/runs/49042782771",
+          "createdAt": "2026-12-12T23:55:16Z",
+          "updatedAt": "2026-12-12T23:55:35Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 48947600781,
+          "name": "Refresh README metrics",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/notvictornw/actions/runs/48947600781",
+          "createdAt": "2026-12-12T07:33:51Z",
+          "updatedAt": "2026-12-12T07:34:07Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 48807080376,
+          "name": "Refresh README metrics",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/notvictornw/actions/runs/48807080376",
+          "createdAt": "2026-12-11T14:52:23Z",
+          "updatedAt": "2026-12-11T14:52:39Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 48677110292,
+          "name": "Refresh README metrics",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/notvictornw/actions/runs/48677110292",
+          "createdAt": "2026-12-10T23:56:35Z",
+          "updatedAt": "2026-12-10T23:56:52Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 48489579934,
+          "name": "Refresh README metrics",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/notvictornw/actions/runs/48489579934",
+          "createdAt": "2026-12-10T06:42:51Z",
+          "updatedAt": "2026-12-10T06:43:11Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 48347368169,
+          "name": "Refresh README metrics",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/notvictornw/actions/runs/48347368169",
+          "createdAt": "2026-12-09T16:18:36Z",
+          "updatedAt": "2026-12-09T16:18:57Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 48213019389,
+          "name": "Refresh README metrics",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/notvictornw/actions/runs/48213019389",
+          "createdAt": "2026-12-09T02:25:56Z",
+          "updatedAt": "2026-12-09T02:26:17Z",
+          "actor": "notvictornw"
+        }
+      ],
+      "openPrs": []
+    },
+    {
+      "repo": "notvictornw/IPVision",
+      "generatedAt": "2026-12-15T15:39:09.577Z",
+      "score": 100,
+      "info": {
+        "description": "Teste/demonstração: veja seu IP, a região aproximada, um sinal de VPN e meça a velocidade da conexão.",
+        "defaultBranch": "main",
+        "stars": 0,
+        "forks": 0,
+        "openIssuesCount": 0,
+        "pushedAt": "2026-11-25T21:55:11Z",
+        "url": "https://github.com/notvictornw/IPVision",
+        "private": false,
+        "archived": false,
+        "language": "HTML"
+      },
+      "metrics": {
+        "openPrs": 0,
+        "stalePrs": 0,
+        "openIssues": 0,
+        "staleIssues": 0,
+        "unlabeledIssues": 0,
+        "noAssigneeIssues": 0,
+        "failingRuns": 0
+      },
+      "stalePrs": [],
+      "staleIssues": [],
+      "unlabeledIssues": [],
+      "noAssigneeIssues": [],
+      "failingRuns": [],
+      "recentRuns": [
+        {
+          "id": 45708680439,
+          "name": "pages build and deployment",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/IPVision/actions/runs/45708680439",
+          "createdAt": "2026-11-25T21:55:13Z",
+          "updatedAt": "2026-11-25T21:55:37Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 45708145316,
+          "name": "pages build and deployment",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/IPVision/actions/runs/45708145316",
+          "createdAt": "2026-11-25T21:51:34Z",
+          "updatedAt": "2026-11-25T21:52:04Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 45704170368,
+          "name": "pages build and deployment",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/IPVision/actions/runs/45704170368",
+          "createdAt": "2026-11-25T21:25:11Z",
+          "updatedAt": "2026-11-25T21:25:40Z",
+          "actor": "notvictornw"
+        },
+        {
+          "id": 45701238992,
+          "name": "pages build and deployment",
+          "branch": "main",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/notvictornw/IPVision/actions/runs/45701238992",
+          "createdAt": "2026-11-25T21:06:24Z",
+          "updatedAt": "2026-11-25T21:06:57Z",
+          "actor": "notvictornw"
+        }
+      ],
+      "openPrs": []
+    },
+    {
+      "repo": "notvictornw/Equicord-Themes-LOL",
+      "generatedAt": "2026-12-15T15:39:09.943Z",
+      "score": 100,
+      "info": {
+        "description": "Coleção de temas CSS para o cliente Equicord (fork do Vencord). Cada tema em pasta própria com README descritivo.",
+        "defaultBranch": "main",
+        "stars": 0,
+        "forks": 0,
+        "openIssuesCount": 0,
+        "pushedAt": "2026-11-25T17:59:20Z",
+        "url": "https://github.com/notvictornw/Equicord-Themes-LOL",
+        "private": false,
+        "archived": false,
+        "language": "CSS"
+      },
+      "metrics": {
+        "openPrs": 0,
+        "stalePrs": 0,
+        "openIssues": 0,
+        "staleIssues": 0,
+        "unlabeledIssues": 0,
+        "noAssigneeIssues": 0,
+        "failingRuns": 0
+      },
+      "stalePrs": [],
+      "staleIssues": [],
+      "unlabeledIssues": [],
+      "noAssigneeIssues": [],
+      "failingRuns": [],
+      "recentRuns": [],
+      "openPrs": []
+    },
+    {
+      "repo": "notvictornw/Velarion-Lumen-Website-Main",
+      "generatedAt": "2026-12-15T15:39:10.339Z",
+      "score": 100,
+      "info": {
+        "description": "Official website and assets for the z𝐕elarion 𝐋umen 龍 Bedrock Server project.",
+        "defaultBranch": "main",
+        "stars": 0,
+        "forks": 0,
+        "openIssuesCount": 0,
+        "pushedAt": "2026-11-25T00:02:28Z",
+        "url": "https://github.com/notvictornw/Velarion-Lumen-Website-Main",
+        "private": false,
+        "archived": false,
+        "language": "CSS"
+      },
+      "metrics": {
+        "openPrs": 0,
+        "stalePrs": 0,
+        "openIssues": 0,
+        "staleIssues": 0,
+        "unlabeledIssues": 0,
+        "noAssigneeIssues": 0,
+        "failingRuns": 0
+      },
+      "stalePrs": [],
+      "staleIssues": [],
+      "unlabeledIssues": [],
+      "noAssigneeIssues": [],
+      "failingRuns": [],
+      "recentRuns": [],
+      "openPrs": []
+    },
+    {
+      "repo": "notvictornw/TakaVox",
+      "generatedAt": "2026-12-15T15:39:10.815Z",
+      "score": 100,
+      "info": {
+        "description": "Estúdio de voz com IA para Windows: tira o ruído do teclado e da ventoinha, muda a sua voz (até com IA), toca sons com teclas de atalho e roda plugins VST no Discord, jogos e lives — sem tirar FPS.",
+        "defaultBranch": "main",
+        "stars": 0,
+        "forks": 0,
+        "openIssuesCount": 0,
+        "pushedAt": "2026-11-23T18:53:50Z",
+        "url": "https://github.com/notvictornw/TakaVox",
+        "private": false,
+        "archived": false,
+        "language": null
+      },
+      "metrics": {
+        "openPrs": 0,
+        "stalePrs": 0,
+        "openIssues": 0,
+        "staleIssues": 0,
+        "unlabeledIssues": 0,
+        "noAssigneeIssues": 0,
+        "failingRuns": 0
+      },
+      "stalePrs": [],
+      "staleIssues": [],
+      "unlabeledIssues": [],
+      "noAssigneeIssues": [],
+      "failingRuns": [],
+      "recentRuns": [],
+      "openPrs": []
+    },
+    {
+      "repo": "notvictornw/bedrocktool",
+      "generatedAt": "2026-12-15T15:39:11.186Z",
+      "score": 100,
+      "info": {
+        "description": "a mostly working minecraft bedrock tool for downloading server worlds, skins and others",
+        "defaultBranch": "master",
+        "stars": 0,
+        "forks": 0,
+        "openIssuesCount": 0,
+        "pushedAt": "2026-11-18T02:05:41Z",
+        "url": "https://github.com/notvictornw/bedrocktool",
+        "private": false,
+        "archived": false,
+        "language": null
+      },
+      "metrics": {
+        "openPrs": 0,
+        "stalePrs": 0,
+        "openIssues": 0,
+        "staleIssues": 0,
+        "unlabeledIssues": 0,
+        "noAssigneeIssues": 0,
+        "failingRuns": 0
+      },
+      "stalePrs": [],
+      "staleIssues": [],
+      "unlabeledIssues": [],
+      "noAssigneeIssues": [],
+      "failingRuns": [],
+      "recentRuns": [],
+      "openPrs": []
+    }
+  ]
+}

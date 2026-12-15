@@ -1,0 +1,9 @@
+﻿name = "git-notifier"
+main = "dist/worker.js"
+compatibility_date = "2026-11-01"
+
+# Secrets (set via: npx wrangler secret put CONFIG_YML_CONTENT):
+#   CONFIG_YML_CONTENT = full config.yml content
+# Optional plain var:
+#   [vars]
+#   NOTIFY_BRANCHES = "main"

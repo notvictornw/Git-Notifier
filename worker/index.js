@@ -1,14 +1,13 @@
 /**
- * Cloudflare Workers entrypoint for the GitHub -> Discord webhook gateway.
+ * Cloudflare Workers entrypoint for the GitHub -> Discord/Telegram notification gateway.
  *
- * This is the hosted mode: one deployment receives the webhooks of every
- * mapped repository and routes each event to its Discord webhook. It reuses
- * the same event formatters (src/handlers) as the Express server, so embeds
- * are identical in both modes.
+ * Hosted, stateless, real-time mode: one deployment receives webhooks for the
+ * mapped repositories and routes each event to Discord and/or Telegram. It
+ * reuses the same event formatters (src/handlers) as the Node server, so
+ * embeds/messages stay consistent across modes.
  *
- * Configuration comes from the CONFIG_YML_CONTENT secret (the same YAML as
- * config.yml) so webhook URLs and the GitHub secret are never in the bundle
- * or in public assets.
+ * Configuration comes from the CONFIG_YML_CONTENT secret (the same YAML shape
+ * as config.yml) so secrets/webhook URLs are never baked into the bundle.
  *
  * Optional environment:
  *   NOTIFY_BRANCHES  Comma-separated branches that may notify (default: main).
@@ -19,6 +18,7 @@ import handlers from '../src/handlers/index.js';
 
 const MAX_ATTEMPTS = 5;
 const MAX_EMBEDS_PER_MESSAGE = 10;
+const TELEGRAM_MAX = 3900;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -26,6 +26,10 @@ let cachedRawConfig;
 let cachedConfig;
 
 class ConfigError extends Error {}
+
+function asString(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
 
 export function loadConfig(env) {
   const raw = env.CONFIG_YML_CONTENT;
@@ -38,26 +42,43 @@ export function loadConfig(env) {
   }
 
   const parsed = YAML.parse(raw);
-  const secret = parsed?.github?.secret;
-  if (typeof secret !== 'string' || !secret.trim()) {
+  const secret = asString(parsed?.github?.secret);
+  if (!secret) {
     throw new ConfigError('github.secret is missing in the configuration.');
   }
 
+  const telegram = {
+    botToken: asString(parsed?.telegram?.botToken || env.TELEGRAM_BOT_TOKEN),
+    chatId: asString(parsed?.telegram?.chatId || env.TELEGRAM_CHAT_ID)
+  };
+
   const repositories = {};
   for (const [repo, entry] of Object.entries(parsed?.repositories ?? {})) {
-    // Accept both the documented object form ({ discord: <webhook url> }) and
-    // the legacy form where the value is the webhook URL itself.
-    const webhookUrl = typeof entry === 'string'
-      ? entry.trim()
-      : (typeof entry?.discord === 'string' ? entry.discord.trim() : '');
-    if (webhookUrl.startsWith('https://')) {
-      repositories[repo.trim().toLowerCase()] = webhookUrl;
+    const name = String(repo || '').trim().toLowerCase();
+    if (!name) continue;
+
+    // Backward compat: "owner/repo": "https://discord-webhook"
+    if (typeof entry === 'string') {
+      const discord = asString(entry);
+      if (discord.startsWith('https://')) repositories[name] = { discord, telegram: '' };
+      continue;
+    }
+
+    if (!entry || typeof entry !== 'object') continue;
+    const discord = asString(entry.discord || entry.webhook || entry.discordWebhook || entry.url);
+    const telegramChatId = asString(entry.telegram || entry.telegramChatId || entry.chatId);
+    if ((discord && discord.startsWith('https://')) || telegramChatId) {
+      repositories[name] = {
+        discord: discord.startsWith('https://') ? discord : '',
+        telegram: telegramChatId
+      };
     }
   }
 
   cachedRawConfig = raw;
   cachedConfig = {
     github: { secret },
+    telegram,
     repositories,
     allowedBranches: (env.NOTIFY_BRANCHES || 'main')
       .split(',')
@@ -196,6 +217,116 @@ async function postChunk(webhookUrl, embeds) {
   return false;
 }
 
+function escapeHtml(str = '') {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function stripEmoji(str = '') {
+  return String(str).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
+}
+
+function embedsToTelegramText(embeds, repoName) {
+  if (!Array.isArray(embeds) || !embeds.length) return '';
+  const lines = [];
+  for (const embed of embeds.slice(0, 5)) {
+    const title = embed.title ? `<b>${escapeHtml(stripEmoji(embed.title))}</b>` : '';
+    const desc = embed.description ? escapeHtml(stripEmoji(embed.description)).slice(0, 1200) : '';
+    const url = embed.url ? `\n${escapeHtml(embed.url)}` : '';
+    const fields = (embed.fields || []).slice(0, 8)
+      .map((field) => `• <b>${escapeHtml(field.name || '')}:</b> ${escapeHtml(String(field.value ?? ''))}`)
+      .join('\n');
+    lines.push([title, desc, fields].filter(Boolean).join('\n') + url);
+  }
+  const header = repoName ? `<b>${escapeHtml(repoName)}</b>\n\n` : '';
+  return header + lines.join('\n\n—\n\n');
+}
+
+function chunkText(text, max = TELEGRAM_MAX) {
+  const chunks = [];
+  let remaining = String(text || '');
+  while (remaining.length > max) {
+    let idx = remaining.lastIndexOf('\n', max);
+    if (idx < max * 0.5) idx = max;
+    chunks.push(remaining.slice(0, idx));
+    remaining = remaining.slice(idx);
+  }
+  if (remaining) chunks.push(remaining);
+  return chunks;
+}
+
+async function sendTelegram(botToken, chatId, text) {
+  const chunks = chunkText(text);
+  for (const chunk of chunks) {
+    const delivered = await sendTelegramChunk(botToken, chatId, chunk);
+    if (!delivered) return false;
+  }
+  return true;
+}
+
+async function sendTelegramChunk(botToken, chatId, text) {
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    try {
+      const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text,
+          parse_mode: 'HTML',
+          disable_web_page_preview: true
+        })
+      });
+      const data = await response.json().catch(() => ({}));
+
+      if (response.ok && data.ok) return true;
+
+      if (response.status === 429 || response.status >= 500) {
+        const retryAfter = Number(data?.parameters?.retry_after ?? response.headers.get('retry-after') ?? 2);
+        await sleep(Math.ceil((Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : 2) * 1000));
+        continue;
+      }
+
+      console.error(`Telegram rejected the message (${response.status}): ${data?.description || ''}`);
+      return false;
+    } catch (error) {
+      console.error(`Network error sending to Telegram: ${error.message}`);
+      if (attempt === MAX_ATTEMPTS) return false;
+      await sleep(Math.pow(2, attempt) * 1000);
+    }
+  }
+  return false;
+}
+
+async function deliverNotification({ repoCfg, telegramBotToken, defaultChatId, embeds, repoName }) {
+  const tasks = [];
+
+  if (repoCfg.discord) {
+    tasks.push(
+      postEmbeds(repoCfg.discord, embeds).then((ok) => {
+        if (!ok) console.error(`Discord delivery failed for ${repoName}`);
+        return { channel: 'discord', ok };
+      })
+    );
+  }
+
+  const chatId = repoCfg.telegram || defaultChatId;
+  if (telegramBotToken && chatId) {
+    const text = embedsToTelegramText(embeds, repoName);
+    tasks.push(
+      sendTelegram(telegramBotToken, chatId, text).then((ok) => {
+        if (!ok) console.error(`Telegram delivery failed for ${repoName}`);
+        return { channel: 'telegram', ok };
+      })
+    );
+  }
+
+  if (!tasks.length) return [];
+  return Promise.all(tasks);
+}
+
 async function handleGithub(request, env, ctx) {
   let config;
   try {
@@ -226,8 +357,9 @@ async function handleGithub(request, env, ctx) {
     return json({ error: 'Bad Request', message: 'Missing repository full_name in payload' }, 400);
   }
 
-  const webhookUrl = config.repositories[repoName.trim().toLowerCase()];
-  if (!webhookUrl) {
+  const repoKey = repoName.trim().toLowerCase();
+  const repoCfg = config.repositories[repoKey];
+  if (!repoCfg) {
     return json({ status: 'ignored', message: 'Repository not configured in mappings' });
   }
 
@@ -252,18 +384,31 @@ async function handleGithub(request, env, ctx) {
   }
 
   if (!Array.isArray(embeds) || embeds.length === 0) {
-    return json({ status: 'skipped', message: 'Event did not produce any Discord notifications' });
+    return json({ status: 'skipped', message: 'Event did not produce any notification' });
   }
 
-  // Respond to GitHub immediately; the Discord delivery (with retries) keeps
-  // running in the background of this request.
+  const hasDiscord = Boolean(repoCfg.discord);
+  const hasTelegram = Boolean(config.telegram.botToken && (repoCfg.telegram || config.telegram.chatId));
+  if (!hasDiscord && !hasTelegram) {
+    return json({ status: 'ignored', message: 'Repository has no notification target configured' });
+  }
+
+  // Respond to GitHub immediately; delivery (with retries) continues in background.
   ctx.waitUntil(
-    postEmbeds(webhookUrl, embeds).then((delivered) => {
-      if (!delivered) console.error(`Discord delivery failed for ${repoName} (${event})`);
+    deliverNotification({
+      repoCfg,
+      telegramBotToken: config.telegram.botToken,
+      defaultChatId: config.telegram.chatId,
+      embeds,
+      repoName
     })
   );
 
-  return json({ status: 'success', message: `Notification for event '${event}' queued` });
+  return json({
+    status: 'success',
+    message: `Notification for event '${event}' queued`,
+    targets: [hasDiscord ? 'discord' : null, hasTelegram ? 'telegram' : null].filter(Boolean)
+  });
 }
 
 export default {

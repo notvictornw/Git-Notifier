@@ -1,0 +1,32 @@
+name: Notify (Discord/Telegram)
+
+# 100%% inside GitHub Actions - no server, no endpoint, no Worker.
+# Add secrets in: Settings -> Secrets and variables -> Actions
+#   - DISCORD_WEBHOOK_URL  (Discord channel webhook URL)
+# and/or Telegram:
+#   - TELEGRAM_BOT_TOKEN
+#   - TELEGRAM_CHAT_ID
+
+on:
+  push:
+  pull_request:
+    types: [opened, closed, reopened, ready_for_review, synchronize]
+  issues:
+    types: [opened, closed, reopened]
+  issue_comment:
+    types: [created]
+  release:
+    types: [published, released]
+  create:
+  delete:
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send notification
+        uses: notvictornw/Git-Notifier@main
+        with:
+          discord-webhook-url: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          telegram-bot-token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          telegram-chat-id: ${{ secrets.TELEGRAM_CHAT_ID }}

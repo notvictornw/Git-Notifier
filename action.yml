@@ -1,0 +1,66 @@
+﻿name: "Git Notifier"
+description: "Real-time GitHub event notifications to Discord and/or Telegram (no server, runs inside Actions)."
+author: "notvictornw"
+
+inputs:
+  discord-webhook-url:
+    description: "Discord webhook URL (channel integration)."
+    required: false
+    default: ""
+  telegram-bot-token:
+    description: "Telegram bot token (from @BotFather)."
+    required: false
+    default: ""
+  telegram-chat-id:
+    description: "Telegram chat/channel id."
+    required: false
+    default: ""
+  config-yml-content:
+    description: "Full config.yml content (YAML). Optional; overrides env-only mode when provided."
+    required: false
+    default: ""
+  notify-branches:
+    description: "Comma-separated branch allowlist for branch-scoped events (optional)."
+    required: false
+    default: ""
+  notify-events:
+    description: "Comma-separated event name allowlist (optional)."
+    required: false
+    default: ""
+  dry-run:
+    description: "true to format but not send (prints summary)."
+    required: false
+    default: "false"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+
+    - name: Install Git Notifier dependencies
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: npm ci --omit=dev --no-audit --no-fund
+
+    - name: Send notification
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      env:
+        GITHUB_EVENT_NAME: ${{ github.event_name }}
+        GITHUB_EVENT_PATH: ${{ github.event_path }}
+        GITHUB_REPOSITORY: ${{ github.repository }}
+        DISCORD_WEBHOOK_URL: ${{ inputs.discord-webhook-url }}
+        TELEGRAM_BOT_TOKEN: ${{ inputs.telegram-bot-token }}
+        TELEGRAM_CHAT_ID: ${{ inputs.telegram-chat-id }}
+        CONFIG_YML_CONTENT: ${{ inputs.config-yml-content }}
+        NOTIFY_BRANCHES: ${{ inputs.notify-branches }}
+        NOTIFY_EVENTS: ${{ inputs.notify-events }}
+        DRY_RUN: ${{ inputs.dry-run }}
+      run: node src/notify-action.js
+
+branding:
+  icon: "bell"
+  color: "blue"

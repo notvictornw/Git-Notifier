@@ -4,8 +4,9 @@ Real-time GitHub webhook notifications to **Discord** and/or **Telegram**. State
 
 - **Real-time**: GitHub calls your endpoint the moment an event happens (webhook push).
 - **Notification-first**: GitHub webhook -> your endpoint -> Discord/Telegram. No database, no queue service.
-- **Two runtimes**:
-  - **Cloudflare Worker** (recommended, free) — pure notification gateway.
+- **Three ways to run it (pick one)**:
+  - **GitHub Actions** (simplest, **100% inside GitHub**, no server/endpoint) — runs on each GitHub event and posts to Discord/Telegram.
+  - **Cloudflare Worker** (free) — pure notification gateway.
   - **Node.js server / Docker / VPS** — same gateway, plus optional health/digest/dashboard API and CLI.
 - **Plug-and-play config**: a single `config.yml` (or one `CONFIG_YML_CONTENT` secret on Cloudflare).
 
@@ -13,13 +14,96 @@ Real-time GitHub webhook notifications to **Discord** and/or **Telegram**. State
 
 ## How it works
 
-```
-GitHub (webhook) -> Git Notifier (verify HMAC + route + format) -> Discord / Telegram
+`
+GitHub event -> Git Notifier (route + format) -> Discord / Telegram
+`
+
+- **GitHub Actions mode:** the event payload is read inside the workflow (no public endpoint, no HMAC secret needed).
+- **Webhook mode (Worker / Node / Docker):** GitHub POSTs to POST /github, the HMAC signature (X-Hub-Signature-256) is verified, then the event is formatted and delivered.
+
+## Quick start (GitHub Actions, 100% inside GitHub — no endpoint)
+
+The simplest option: no server, no Cloudflare Worker, no public URL. A GitHub Actions workflow runs on each event and posts to Discord/Telegram.
+
+1. **Add secrets** in your repo: **Settings -> Secrets and variables -> Actions**
+   - `DISCORD_WEBHOOK_URL` (Discord channel webhook), and/or
+   - `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`
+2. **Add a workflow** `.github/workflows/notify.yml`:
+
+```yaml
+name: Notify (Discord/Telegram)
+on:
+  push:
+  pull_request:
+    types: [opened, closed, reopened, ready_for_review]
+  issues:
+    types: [opened, closed, reopened]
+  issue_comment:
+    types: [created]
+  release:
+    types: [published]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --omit=dev --ignore-scripts
+      - name: Send notification
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node src/notify-action.js
 ```
 
-1. GitHub sends an event to `POST /github`.
-2. Git Notifier verifies the `X-Hub-Signature-256` HMAC with your secret.
-3. The event is formatted (Discord embed / Telegram text) and delivered to the configured target(s).
+That's it — push an event and the notification arrives. You can also pin to this repo's action (`uses: notvictornw/Git-Notifier@main`) or copy `src/notify-action.js` into your own repo. See [deployment docs](docs/deployment.md#github-actions-100-inside-github-no-endpoint).
+
+## Quick start (GitHub Actions, 100% inside GitHub — no endpoint)
+
+The simplest option: no server, no Cloudflare Worker, no public URL. A GitHub Actions workflow runs on each event and posts to Discord/Telegram.
+
+1. **Add secrets** in your repo: **Settings -> Secrets and variables -> Actions**
+   - `DISCORD_WEBHOOK_URL` (Discord channel webhook), and/or
+   - `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`
+2. **Add a workflow** `.github/workflows/notify.yml`:
+
+```yaml
+name: Notify (Discord/Telegram)
+on:
+  push:
+  pull_request:
+    types: [opened, closed, reopened, ready_for_review]
+  issues:
+    types: [opened, closed, reopened]
+  issue_comment:
+    types: [created]
+  release:
+    types: [published]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --omit=dev --ignore-scripts
+      - name: Send notification
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node src/notify-action.js
+```
+
+That's it — push an event and the notification arrives. You can also pin to this repo's action (`uses: notvictornw/Git-Notifier@main`) or copy `src/notify-action.js` into your own repo. See [deployment docs](docs/deployment.md#github-actions-100-inside-github-no-endpoint).
 
 ## Quick start (Cloudflare Worker, free)
 

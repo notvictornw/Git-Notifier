@@ -4,8 +4,9 @@ Notificações em tempo real de webhooks do GitHub para **Discord** e/ou **Teleg
 
 - **Tempo real**: o GitHub chama seu endpoint no momento do evento (webhook push).
 - **Foco em notificação**: webhook do GitHub -> seu endpoint -> Discord/Telegram. Sem banco, sem fila.
-- **Dois runtimes**:
-  - **Cloudflare Worker** (recomendado, grátis) — gateway de notificação puro.
+- **Três formas de rodar (escolha uma)**:
+  - **GitHub Actions** (mais simples, **100% dentro do GitHub**, sem servidor/endpoint) — roda a cada evento do GitHub e posta no Discord/Telegram.
+  - **Cloudflare Worker** (grátis) — gateway webhook em tempo real (GitHub -> URL do Worker -> Discord/Telegram).
   - **Servidor Node.js / Docker / VPS** — mesmo gateway, mais API/CLI opcionais de health/digest/dashboard.
 - **Configuração plug-and-play**: um único `config.yml` (ou um secret `CONFIG_YML_CONTENT` na Cloudflare).
 
@@ -13,13 +14,48 @@ Notificações em tempo real de webhooks do GitHub para **Discord** e/ou **Teleg
 
 ## Como funciona
 
-```
-GitHub (webhook) -> Git Notifier (verifica HMAC + roteia + formata) -> Discord / Telegram
-```
+`
+Evento do GitHub -> Git Notifier (roteia + formata) -> Discord / Telegram
+`
 
-1. O GitHub envia um evento para `POST /github`.
-2. O Git Notifier verifica a assinatura HMAC `X-Hub-Signature-256` com o seu secret.
-3. O evento é formatado (embed do Discord / texto do Telegram) e entregue no(s) destino(s) configurado(s).
+- **Modo GitHub Actions:** o payload do evento é lido dentro do workflow (sem endpoint público, sem segredo HMAC).
+- **Modo webhook (Worker / Node / Docker):** o GitHub faz POST em POST /github, a assinatura HMAC (X-Hub-Signature-256) é verificada e então o evento é formatado e entregue.
+
+## Início rápido (GitHub Actions, 100% dentro do GitHub)
+
+A forma mais simples. Sem servidor, sem endpoint público, sem Cloudflare.
+
+1. No seu repositório GitHub: **Settings -> Secrets and variables -> Actions** -> crie o secret DISCORD_WEBHOOK_URL (URL do webhook do canal Discord). (Opcional: TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID.)
+2. Crie o arquivo .github/workflows/notify.yml:
+
+`yaml
+name: Notify (Discord/Telegram)
+on:
+  push:
+  pull_request:
+    types: [opened, closed, reopened, ready_for_review, synchronize]
+  issues:
+    types: [opened, closed, reopened]
+  issue_comment:
+    types: [created]
+  release:
+    types: [published, released]
+  create:
+  delete:
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send notification
+        uses: notvictornw/Git-Notifier@main
+        with:
+          discord-webhook-url: ${{ secrets.DISCORD_WEBHOOK_URL }}
+`
+
+Pronto: a cada evento, o workflow roda e envia a notificação. Não precisa configurar webhook nem segredo HMAC. O GITHUB_TOKEN é gerenciado pelo próprio GitHub Actions.
+
+> Nota: este modo roda *dentro* do GitHub Actions. Para notificações em tempo real via webhook para um endpoint seu (ou para usar o gateway/CLI), use o modo Cloudflare Worker ou Node/Docker abaixo.
 
 ## Início rápido (Cloudflare Worker, grátis)
 

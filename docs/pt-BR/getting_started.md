@@ -2,7 +2,29 @@
 
 > 🇺🇸 [English](../getting_started.md)
 
-O caminho mais rápido é o **Cloudflare Worker** (grátis, sem servidor). Docker/VPS é melhor quando você quer o servidor Node (dashboard/health/digest).
+O caminho mais rápido é o **GitHub Actions** (100% dentro do GitHub, sem servidor/endpoint). Use o **Cloudflare Worker** (grátis) quando quiser um gateway de webhook em tempo real, ou Docker/VPS quando quiser o servidor Node (dashboard/health/digest API + CLI).
+
+## Opção A - GitHub Actions (sem servidor, recomendado)
+
+1. No repositório que você quer notificar: **Settings -> Secrets and variables -> Actions** -> adicione `DISCORD_WEBHOOK_URL` (e/ou `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`).
+2. Copie [`.github/workflows/notify.yml`](../../.github/workflows/notify.yml) para esse repo, ou crie um workflow usando esta action:
+
+```yaml
+name: Notify (Discord/Telegram)
+on: [push, pull_request, issues, issue_comment, release]
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: notvictornw/Git-Notifier@main
+        with:
+          discord-webhook-url: ${{ secrets.DISCORD_WEBHOOK_URL }}
+```
+
+3. Faça um push / abra um PR — a notificação chega. Sem segredo de webhook, sem URL pública.
+
+---
+
 
 ## Opção A — Cloudflare Worker (recomendado)
 

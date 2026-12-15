@@ -1,54 +1,44 @@
-# Docker Deployment
+# Deploy with Docker
 
-## Docker Compose (recomendado)
+> 🇧🇷 [Português (Brasil)](pt-BR/deployment_docker.md)
+
+Runs the Node.js server (webhook gateway + optional dashboard/digest/health API).
+
+## Docker Compose (recommended)
 
 ```bash
 git clone https://github.com/notvictornw/Git-Notifier.git
 cd Git-Notifier
 cp config.yml.example config.yml
-# editar config.yml (github.secret + repositories.*.discord)
+# edit config.yml (github.secret + repositories.<owner/repo>.discord)
 docker compose up -d --build
 ```
 
-> Importante: crie `config.yml` antes do `docker compose up`. Se o arquivo não existir, o Docker pode criar um diretório no caminho do mount.
+> Create `config.yml` **before** `docker compose up`. If the file is missing, Docker may create a directory at the mount path.
 
-Logs:
-
-```bash
-docker compose logs -f
-```
-
-Parar:
+Useful commands:
 
 ```bash
-docker compose down
+docker compose logs -f     # logs
+docker compose down        # stop
+docker compose up -d --build  # update/rebuild
 ```
 
-## Config/secrets
+## Config / secrets
 
-- Monte `config.yml` como volume read-only (`./config.yml:/usr/src/app/config.yml:ro`).
-- Alternativamente passe env vars (`GITHUB_WEBHOOK_SECRET`, `GITHUB_TOKEN`, `TELEGRAM_*`, etc) ou `CONFIG_YML_CONTENT`.
-- Não embuta segredos na imagem. `.env.example` lista as env vars suportadas.
+- Mount `config.yml` read-only: `./config.yml:/usr/src/app/config.yml:ro` (already in `docker-compose.yml`).
+- Or pass env vars (`GITHUB_WEBHOOK_SECRET`, `GITHUB_TOKEN`, `TELEGRAM_*`, etc.) or `CONFIG_YML_CONTENT`.
+- Do not bake secrets into the image. See `.env.example`.
 
-## Build manual
+## Manual build
 
 ```bash
 docker build -t git-notifier:latest .
 docker run -d --name git-notifier -p 3000:3000 \
-  -v ${PWD}/config.yml:/usr/src/app/config.yml:ro \
-  git-notifier:latest
+  -v $(pwd)/config.yml:/usr/src/app/config.yml:ro \
+  --restart unless-stopped git-notifier:latest
 ```
 
-No PowerShell use `${PWD}`; no bash `$(pwd)`.
+## Reverse proxy
 
-## Healthcheck
-
-O `docker-compose.yml` já inclui healthcheck em `GET /`. Para build manual:
-
-```yaml
-healthcheck:
-  test: ["CMD", "wget", "-qO-", "http://localhost:3000/"]
-  interval: 30s
-  timeout: 5s
-  retries: 3
-```
+Put Nginx/Caddy/Traefik in front for HTTPS and forward to `localhost:3000`. Point the GitHub webhook to `https://YOUR-DOMAIN/github`.

@@ -1,51 +1,50 @@
-# Local Development
+# Local development
 
-## Rodar local
+> 🇧🇷 [Português (Brasil)](pt-BR/local_development.md)
+
+## Run
 
 ```bash
 npm install
-npm run setup          # cria config.yml se ausente
-# edite config.yml
+npm run setup
+# edit config.yml
 npm run dev
 ```
 
-## Checks úteis
+## Useful checks
 
 ```bash
 npm run check
 npm test
+npm run build:worker
 node src/cli.js --help
 node src/cli.js repos
 ```
 
-## Expor webhook local
+## Expose a local webhook endpoint
 
-GitHub precisa alcançar seu endpoint. Opções:
+GitHub needs a public URL. Options:
 
-### ngrok
 ```bash
 ngrok http 3000
+# Payload URL: https://<id>.ngrok-free.app/github
 ```
-Payload URL: `https://<id>.ngrok-free.app/github`
 
-### cloudflared
 ```bash
 cloudflared tunnel --url http://localhost:3000
+# Payload URL: https://<id>.trycloudflare.com/github
 ```
-Payload URL: `https://<id>.trycloudflare.com/github`
 
-## Testar sem GitHub real
+## Test without real GitHub traffic
 
-Você pode simular com `curl` (precisa gerar assinatura HMAC SHA-256 com o mesmo secret). Para desenvolvimento normal, é mais fácil usar webhook real + "Recent Deliveries" no GitHub.
+You can POST a signed payload manually (HMAC SHA-256 over the raw body using your `github.secret`), but the easiest path is a real webhook + GitHub "Recent Deliveries" -> "Redeliver".
 
-## Estrutura de dev
+## Project layout
 
-- `src/app.js`: bootstrap Express
-- `src/routes/*`: endpoints HTTP
-- `src/services/*`: GitHub API, digest, health, notifier, scheduler
-- `src/handlers/*`: formatação de eventos
-- `tests/*`: node:test
-
-## CI
-
-Workflow em `.github/workflows/ci.yml` roda check, test e build do worker em Node 22/24.
+- `src/app.js` — Express bootstrap
+- `src/routes/*` — HTTP endpoints
+- `src/services/*` — GitHub/Discord/Telegram/digest/health
+- `src/events/*` — per-event formatters
+- `worker/index.js` — Cloudflare Worker gateway
+- `scripts/export-site-data.mjs` — static data export for the demo site
+- `site/` — static demo site (GitHub Pages)

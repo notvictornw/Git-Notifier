@@ -1,47 +1,36 @@
-# GitHub Setup
+# GitHub setup
 
-## Webhook (recebimento de eventos)
+> 🇧🇷 [Português (Brasil)](pt-BR/github_setup.md)
 
-1. Repo no GitHub → **Settings** → **Webhooks** → **Add webhook**.
-2. **Payload URL**: `https://seu-dominio/github`
-3. **Content type**: `application/json` (obrigatório).
-4. **Secret**: mesmo valor de `github.secret` no `config.yml`.
-5. **SSL verification**: habilitado em produção.
-6. **Events**: "Send me everything" ou selecione os suportados (ver [events.md](./events.md)).
-7. Salve. O evento `ping` deve retornar `200`.
+## 1. Webhook (receive events)
 
-### Troubleshooting rápido
+1. Repo -> **Settings** -> **Webhooks** -> **Add webhook**.
+2. **Payload URL**: `https://YOUR-DOMAIN/github`
+3. **Content type**: `application/json` (required).
+4. **Secret**: the same value as `github.secret` in your config.
+5. **SSL verification**: enabled (production).
+6. **Events**: "Send me everything" or select individual events (see [events.md](events.md)).
+7. Save. The `ping` delivery should return `200`.
 
-- `401 Unauthorized`: secret diferente ou assinatura inválida.
-- `400 Bad Request`: JSON malformado, content-type errado, headers ausentes.
-- `404 Not Found`: URL sem `/github` ou repo não mapeado (repo não mapeado retorna 200 ignored no worker/modos específicos; no Express retorna ignored com mensagem).
-- Timeout: seu servidor precisa responder rápido; entrega Discord é enfileirada.
+## 2. Troubleshooting
 
-## GitHub API (enriquecimento/digest/dashboard)
+- `401 Invalid signature`: secret mismatch or body altered by a proxy.
+- `400 Bad Request`: malformed JSON, wrong content type, or missing headers.
+- No delivery: URL not reachable, wrong path (must end with `/github`), or server not running.
+- Repo ignored: the repo key in `config.yml` must match `owner/repo` (case-insensitive).
 
-O gateway pode funcionar só com webhooks, mas recursos avançados precisam de API:
+Check **Recent Deliveries** in the webhook settings for the exact response.
 
-- enriquecimento de PR/issue/push
-- digest
-- health/dashboard
-- rate limit/status
+## 3. GitHub API (optional, Node server)
 
-### Opção A: PAT / Fine-grained token
+The webhook-only gateway works with no GitHub token. A token/App is only needed for Node-server enrichment/digest/health/dashboard:
 
-- Crie um token com acesso **read-only** aos repositórios monitorados.
-- Configure `github.token` ou `GITHUB_TOKEN`.
-- Bom para uso pessoal/simples.
+- PR/issue/push enrichment
+- `GET /api/health`, `GET /api/digest`, dashboard
+- rate-limit status
 
-### Opção B: GitHub App (recomendado para integração pública)
+Options:
+- **Personal access token (PAT / fine-grained)**: read access to the target repos. Set `github.token` or `GITHUB_TOKEN`.
+- **GitHub App**: set `github.app.appId`, `github.app.installationId`, `github.app.privateKey(Path)`.
 
-- Crie um GitHub App.
-- Permissões mínimas sugeridas (read-only): Pull requests, Issues, Actions, Metadata, Contents (conforme necessidade).
-- Instale o App nos repos alvo.
-- Configure `github.app.appId`, `installationId`, `privateKey/privateKeyPath`.
-- O servidor gera JWT e troca por installation token automaticamente.
-
-## Segurança operacional
-
-- Rotacione secrets/tokens expostos.
-- Nunca commite `config.yml`.
-- Use menor privilégio possível.
+Never commit tokens or private keys.

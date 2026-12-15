@@ -1,15 +1,17 @@
-# Contributing
+﻿# Contributing
 
-Obrigado por contribuir com o Git-Notifier.
+> 🇧🇷 [Português (Brasil)](CONTRIBUTING.pt-BR.md)
 
-## Antes de começar
+Thanks for contributing to Git-Notifier.
 
-- Leia o [README](./README.md) e a [documentação](./docs/).
-- Para bugs, use o template de **Bug report**.
-- Para ideias, use o template de **Feature request**.
-- Para vulnerabilidades, siga a [Security Policy](./SECURITY.md). **Nunca** reporte vulnerabilidade em issue pública.
+## Before you start
 
-## Desenvolvimento local
+- Read the [README](./README.md) and the [docs](./docs/).
+- For bugs, use the **Bug report** template.
+- For ideas, use the **Feature request** template.
+- For vulnerabilities, follow the [Security Policy](./SECURITY.md). **Never** report a vulnerability in a public issue.
+
+## Local development
 
 ```bash
 npm ci
@@ -19,33 +21,20 @@ npm run build:worker
 npm run dev
 ```
 
-## Padrões
+## Guidelines
 
 - Node.js >= 22, ESM (`type: module`).
-- Mudanças pequenas, focadas e com documentação quando necessário.
-- Não commitar segredos (`config.yml`, tokens, webhooks, private keys).
-- Se alterar config/comportamento, atualize `config.yml.example`, `README.md` e `docs/`.
+- Keep changes small and focused; update docs when behavior/config changes.
+- Never commit secrets (`config.yml`, tokens, webhooks, private keys).
+- If you change config/behavior, update `config.yml.example`, `README.md`/`README.pt-BR.md`, and `docs/` (EN + `docs/pt-BR/`).
 
-## Pull Requests
+## Pull requests
 
-1. Crie branch a partir de `main`.
-2. Faça commits claros e separados por categoria.
-3. Rode `npm run check` e `npm test`.
-4. Abra PR usando o template.
-5. Descreva risco, teste e impacto.
+1. Branch from `main`.
+2. Make clear commits (one logical change per commit when possible).
+3. Run `npm run check` and `npm test`.
+4. Open the PR with: what changed, why, how to test, and any risk/rollout notes.
 
-## Commits
+## Security
 
-Sugestão de prefixos:
-
-- `fix:` correção
-- `feat:` funcionalidade
-- `docs:` documentação
-- `test:` testes
-- `ci:` CI/workflows
-- `chore:` manutenção
-- `fix(security):` correção de segurança
-
-## Revisão
-
-PRs podem receber pedidos de ajuste por clareza, segurança, compatibilidade ou cobertura de testes. Mantenha o tom respeitoso conforme o [Code of Conduct](./CODE_OF_CONDUCT.md).
+Do not post PoC exploits publicly. Use private reporting per [SECURITY.md](./SECURITY.md).

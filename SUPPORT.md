@@ -1,14 +1,16 @@
-# Support
+﻿# Support
 
-## Onde pedir ajuda
+> 🇧🇷 [Português (Brasil)](SUPPORT.pt-BR.md)
 
-- **Dúvidas/uso:** abra uma [issue](https://github.com/notvictornw/Git-Notifier/issues/new/choose) com contexto.
-- **Bugs:** use o template [Bug report](https://github.com/notvictornw/Git-Notifier/issues/new?template=bug_report.yml).
-- **Vulnerabilidades:** use o [reporte privado](https://github.com/notvictornw/Git-Notifier/security/advisories/new). Não use issue pública.
+## Where to get help
 
-## Antes de abrir issue
+- **Questions / usage:** open an [issue](https://github.com/notvictornw/Git-Notifier/issues/new/choose) with context.
+- **Bugs:** use the [Bug report](https://github.com/notvictornw/Git-Notifier/issues/new?template=bug_report.yml) template.
+- **Vulnerabilities:** use [private reporting](https://github.com/notvictornw/Git-Notifier/security/advisories/new). Do not use a public issue.
 
-- Consulte [README](./README.md) e [docs/](./docs/).
-- Verifique [Troubleshooting](./docs/troubleshooting.md).
-- Remova segredos de logs/configurações.
-- Inclua versão/commit, runtime, passos de reprodução e logs relevantes.
+## Before opening an issue
+
+- Check the [README](./README.md) and [docs/](./docs/).
+- Check [Troubleshooting](./docs/troubleshooting.md).
+- Remove secrets from logs/config.
+- Include version/commit, runtime, reproduction steps, and relevant logs.

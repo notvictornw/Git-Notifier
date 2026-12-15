@@ -1,74 +1,25 @@
-# Server Deployment Guide
+# Deployment
 
-This document provides a summary of installation, running locally, configuring the environment, and restarting the application in production.
+> 🇧🇷 [Português (Brasil)](pt-BR/deployment.md)
 
----
+Pick the runtime that fits you. All options receive GitHub webhooks at `POST /github`.
 
-## 1. Local Development Mode
+| Option | Best for | Cost | Notes |
+|---|---|---:|---|
+| [Cloudflare Worker](deployment_cloudflare.md) | Plug-and-play, no server | Free | Recommended. Pure notification gateway |
+| [Docker](deployment_docker.md) | VPS / homelab / any Docker host | Free/self-hosted | Runs the Node server |
+| [VPS (Node + Nginx)](deployment_vps.md) | Full control | Free/self-hosted | systemd/PM2 + reverse proxy |
+| [Coolify](deployment_coolify.md) | Self-hosted PaaS | Free/self-hosted | Docker-based |
+| [Railway](deployment_railway.md) | Managed PaaS | Free tier / paid | Use `CONFIG_YML_CONTENT` env |
 
-To start the server for development purposes with auto-reload (nodemon) and verbose logging:
+## Requirements (all options)
 
-```bash
-# Install dependencies
-npm install
+- A public HTTPS endpoint GitHub can reach.
+- A GitHub webhook secret (same value in GitHub and in your config).
+- A Discord webhook URL (and/or Telegram bot + chat id).
 
-# Run the server in development mode
-npm run dev
-```
+## After deploying
 
-The server will automatically reload when code is modified. If `config.yml` is modified, the server configuration checks are re-evaluated.
-
----
-
-## 2. Production Execution
-
-To run the server in production without developer dependencies:
-
-```bash
-# Install production dependencies only
-npm install --only=production
-
-# Start the server
-npm start
-```
-
-For production deployments, the application should run as a background service or container. We recommend:
-* **PM2**: Excellent for Linux/VPS environments (see [VPS Deployment Guide](deployment_vps.md)).
-* **Docker/Docker Compose**: Best for containerized servers (see [Docker Deployment Guide](deployment_docker.md)).
-
----
-
-## 3. Updating the Application
-
-When a new release is pushed to GitHub, update your active server:
-
-### Direct VPS/Server Update
-```bash
-# Pull new files
-git pull
-
-# Install any new dependencies
-npm install --only=production
-
-# Restart the process (if using PM2)
-pm2 restart github-webhook
-```
-
-### Docker Compose Update
-```bash
-# Pull files
-git pull
-
-# Rebuild image and restart containers
-docker compose up -d --build
-```
-
----
-
-## 4. Troubleshooting Server Status
-
-Check the server logs to verify request processing. If things fail:
-* Verify the Nginx logs: `/var/log/nginx/error.log`
-* Verify the PM2 logs: `pm2 logs github-webhook`
-* Verify the Docker logs: `docker compose logs -f`
-* Ensure the health endpoint GET `/` returns `200 OK` from the local system (`curl http://localhost:3000`).
+1. Verify: `curl https://YOUR-DOMAIN/` returns `{ "status": "online", ... }`.
+2. Configure the GitHub webhook to `https://YOUR-DOMAIN/github` (`application/json`, your secret).
+3. Trigger a `ping` / push to confirm delivery.

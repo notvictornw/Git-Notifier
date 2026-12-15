@@ -1,15 +1,18 @@
-# Git Notifier — notification-first config (real-time GitHub -> Discord/Telegram)
+﻿# Git Notifier - notification-first config (real-time GitHub -> Discord/Telegram)
 #
 # Use this file as:
-#   - config.yml (Node server / Docker / VPS)              -> mount or place at repo root
-#   - the value of the CONFIG_YML_CONTENT secret (Cloudflare Worker) -> whole file as one secret
+#   - config.yml (Node server / Docker / VPS)              -> place at repo root (or CONFIG_PATH)
+#   - the value of CONFIG_YML_CONTENT (Cloudflare Worker)  -> store the whole file as one secret
 #
 # The service is stateless: GitHub webhook -> your endpoint -> Discord/Telegram.
-# No dashboard by default. Export your own site data separately (see scripts/export-site-data.mjs).
+# No dashboard is required. Export static site data with scripts/export-site-data.mjs.
 
-# Required: must match the "Secret" you set in GitHub repo -> Settings -> Webhooks
+# Required: must match the "Secret" you set in GitHub -> Settings -> Webhooks
 github:
   secret: "change-me-webhook-secret"
+  # token: ""            # optional (Node server): PAT for enrichment/digest/health/dashboard
+  # apiBase: "https://api.github.com"
+  # graphqlUrl: "https://api.github.com/graphql"
 
 # Optional global Telegram target (used when a repo sets telegram: true / omits a chat id)
 # telegram:
@@ -17,15 +20,20 @@ github:
 #   chatId: "-1001234567890"        # or env TELEGRAM_CHAT_ID
 
 # Repository routing (the only thing you MUST customize).
-# Key = "owner/repo" (lowercase). Value = Discord webhook URL (string) OR an object.
+# Key = "owner/repo" (case-insensitive). Value = Discord webhook URL (string) OR an object.
 repositories:
   "owner/repo":
     discord: "https://discord.com/api/webhooks/xxx/yyy"   # Discord channel webhook
-    # telegram: "-1001234567890"   # optional: send to this Telegram chat/channel too
-    # notifications:
-    #   ignore: [watch, fork]      # drop noisy events
-    #   only: [push, pull_request, issues, release]
-    #   severities: [warning, critical]
+    # telegram: "-1001234567890"   # optional: also send to this Telegram chat/channel
+    # notifications:               # optional filters
+    #   events: ["push", "pull_request", "issues", "release", "workflow_run"]
+    #   branches: ["main"]
+    #   actions:
+    #     pull_request: ["opened", "closed", "merged", "ready_for_review"]
+    #     issues: ["opened", "closed", "reopened"]
+    #   includeDrafts: false
+    #   includePrereleases: false
+    #   allowBots: true
 
   # Backward-compatible short form (Discord only):
   # "owner/another-repo": "https://discord.com/api/webhooks/aaa/bbb"
@@ -43,6 +51,3 @@ repositories:
 #   cron: "0 9 * * *"
 #   timezone: "UTC"
 #   lookbackHours: 24
-#
-# github:               # API access for digest/health/export (NOT required for real-time notifications)
-#   token: ""           # PAT / fine-grained token (or use GITHUB_TOKEN env)

@@ -1,49 +1,51 @@
 # Troubleshooting
 
-## Webhook não chega
+> 🇧🇷 [Português (Brasil)](pt-BR/troubleshooting.md)
 
-- Confirme URL pública termina com `/github`.
-- GitHub → Settings → Webhooks → Recent Deliveries: veja status/response.
-- Servidor rodando? `GET /` deve responder.
-- Content type deve ser `application/json`.
+## Webhook not delivered
+
+- Payload URL must be public and end with `/github`.
+- Check GitHub -> Settings -> Webhooks -> **Recent Deliveries** (response/status).
+- `GET /` should return status JSON.
+- Content type must be `application/json`.
 
 ## `401 Invalid signature`
 
-- `github.secret` no config deve ser **igual** ao Secret do webhook no GitHub.
-- Proxy/reverse proxy não pode alterar body raw.
-- Se usou `CONFIG_YML_CONTENT`, confirme secret correto.
+- `github.secret` must equal the webhook Secret in GitHub.
+- A proxy must not rewrite the raw request body.
+- If using `CONFIG_YML_CONTENT`, confirm the secret value inside it.
 
 ## `400 Bad Request`
 
-- JSON inválido, ausente `X-GitHub-Event`, ou content-type incorreto.
-- Veja logs do servidor.
+- Invalid JSON, missing `X-GitHub-Event`, or wrong content type. Check server logs.
 
-## Repo ignorado
+## Repository ignored
 
-- Verifique chave em `repositories` no formato `owner/repo` (case-insensitive).
-- Confirme que o evento veio do repo esperado.
+- The key in `repositories` must match `owner/repo` (case-insensitive).
+- Confirm the event came from the expected repository.
 
-## GitHub API não configurada
+## No Discord message
 
-- `/api/status` mostra `github.apiConfigured: false`.
-- Configure `github.token`/`GITHUB_TOKEN` ou `github.app.*`.
-- Para GitHub App: appId, installationId, privateKey válidos.
+- Verify the webhook URL is valid and not revoked.
+- Confirm the repo is mapped to `discord` (string or object form).
+- Check logs for Discord HTTP errors / rate limits.
 
-## Digest vazio/erro
+## No Telegram message
 
-- Sem credenciais API: endpoints retornam erro claro.
-- Repo sem permissão/token sem acesso.
-- Rate limit: veja `GET /api/status`.
+- `telegram.botToken` and `chatId` (global or per-repo) must be set.
+- The bot must be able to post to the chat/channel.
 
-## Telegram não envia
+## GitHub API / digest / health errors (Node server)
 
-- `telegram.botToken` e `chatId` (ou por repo) configurados.
-- Bot precisa ter permissão no chat/canal.
+- Set `github.token` (or a GitHub App). Check `GET /api/status`.
+- Rate limit: wait or use an App/token with higher limits.
 
-## Discord 429/5xx
+## Docker: config mount became a directory
 
-- Normal sob burst; `src/services/discord.js` faz fila e retry com backoff/respeita `retry_after`.
+Create `config.yml` before `docker compose up` (see [deployment_docker.md](deployment_docker.md)).
 
-## CI falhando por caminho hardcoded
+## Cloudflare Worker
 
-- Testes devem resolver paths via `import.meta.url`/repo root, nunca caminho absoluto de máquina local.
+- Re-set the secret: `npx wrangler secret put CONFIG_YML_CONTENT`.
+- Confirm the deployed URL matches the GitHub Payload URL.
+- Check `wrangler tail` for runtime errors.

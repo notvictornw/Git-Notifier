@@ -1,60 +1,45 @@
-# API
+# HTTP API
 
-## HTTP Endpoints
+> 🇧🇷 [Português (Brasil)](pt-BR/api.md)
+
+## Node server endpoints
 
 ### `GET /`
-Status rápido do serviço.
-
-Retorna: status, uptime, node version, memory usage, configuração GitHub/Telegram, digest/dashboard, contagem de repositórios.
+Service status (version/uptime/basic config flags).
 
 ### `POST /github`
-Recebe webhooks do GitHub.
+GitHub webhook receiver.
 
-- Valida `X-Hub-Signature-256` (HMAC SHA-256) com `github.secret`.
-- Requer `X-GitHub-Event`.
-- Faz lookup do repo em `config.repositories`.
-- Enriquece `pull_request`, `issues`, `push` via GitHub API quando configurada.
-- Formata embed via handler do evento e envia por Discord/Telegram via notifier.
-- Responde rápido; entrega ao Discord é assíncrona/filada.
+- Validates `X-Hub-Signature-256` (HMAC SHA-256) against `github.secret`.
+- Requires `X-GitHub-Event` and `application/json`.
+- Looks up the repository in `config.repositories` (case-insensitive). Unmapped repos are acknowledged and ignored.
+- Optionally enriches `pull_request` / `issues` / `push` when a GitHub token/App is configured.
+- Formats and delivers to the configured Discord/Telegram target(s).
 
-Resposta típica:
+Typical response:
 ```json
 { "status": "success", "message": "Notification for event 'pull_request' queued", "enriched": true }
 ```
 
 ### `GET /api/status`
-Status detalhado: config GitHub (webhook/api/app/token), rate limit quando disponível, Telegram, digest, dashboard, contagem de repos.
+Detailed status: GitHub config/rate limit (when available), Telegram, digest/dashboard, repo count.
 
 ### `GET /api/repos`
-Lista repositórios configurados e flags (discord/telegram/digest/health).
+Configured repositories and their flags (discord/telegram/digest/health).
 
 ### `GET /api/health?repo=owner/repo`
-Retorna relatório(s) de saúde. Sem `repo`, retorna todos com `health != false`.
+Health report(s). Without `repo`, returns repos with `health != false`. Requires GitHub API credentials.
 
-Campos relevantes por repo: `score`, `metrics`, `stalePrs`, `staleIssues`, `unlabeledIssues`, `failingRuns`, `recentRuns`.
+### `GET /api/digest?repo=owner/repo&hours=24`
+Digest for a repo (or all). Requires GitHub API credentials.
 
-### `GET /api/digest?repo=owner/repo&format=json|md&send=false`
-Gera digest. `format=md` retorna Markdown. `send=true` envia para destinos configurados.
-
-### `POST /api/digest/send?repo=owner/repo`
-Gera e envia digest. Body JSON opcional pode passar overrides (`lookbackHours`, `stalePrDays`, etc).
-
-### `GET /api/overview?repo=owner/repo`
-Combina health + digest para o dashboard.
+### `POST /api/digest`
+Body: `{ "repo": "owner/repo", "hours": 24, "send": true }`. Generates and optionally sends a digest.
 
 ### `GET /dashboard`
-Dashboard HTML simples consumindo as APIs acima.
+Optional dashboard UI (Node server).
 
-## CLI
+## Cloudflare Worker endpoints
 
-```bash
-node src/cli.js repos
-node src/cli.js health [owner/repo] [--json]
-node src/cli.js digest [owner/repo] [--json] [--send]
-```
-
-## Segurança
-
-- Sempre configure `github.secret`.
-- Não exponha `config.yml`/tokens/private keys.
-- Em produção, rode atrás de HTTPS/reverse proxy.
+- `GET /` — status.
+- `POST /github` — webhook receiver (same verification/routing/formatting model, notification-only).

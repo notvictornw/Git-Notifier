@@ -1,57 +1,39 @@
-# Security Policy
+﻿# Security Policy
 
-A segurança do Git-Notifier é levada a sério. Se você encontrou uma vulnerabilidade, **não abra issue pública**.
+> 🇧🇷 [Português (Brasil)](SECURITY.pt-BR.md)
 
-## Versões suportadas
+Git-Notifier security is taken seriously. If you found a vulnerability, **do not open a public issue**.
 
-| Versão | Suportada |
+## Supported versions
+
+| Version | Supported |
 | --- | --- |
-| `main` (última) | ✅ |
-| Releases antigas | ❌ |
+| `main` (latest) | Yes |
+| Older releases | No |
 
-## Como reportar uma vulnerabilidade
+## Reporting a vulnerability
 
-Use o canal privado do GitHub:
+Use GitHub's private channel:
 
 - **Preferred:** [Private vulnerability reporting](https://github.com/notvictornw/Git-Notifier/security/advisories/new)
-- Se não conseguir usar o fluxo privado, abra um contato com o mantenedor pelo GitHub sem expor detalhes exploráveis publicamente.
+- If you cannot use the private flow, contact the maintainer via GitHub without exposing exploitable details publicly.
 
-### O que incluir
+### What to include
 
-1. Descrição clara da vulnerabilidade e impacto.
-2. Passos de reprodução ou prova de conceito (PoC).
-3. Componente afetado (webhook, assinatura HMAC, API GitHub, dashboard, CLI, Docker, worker etc.).
-4. Versão/commit afetado.
-5. Mitigação sugerida, se houver.
+1. Clear description of the vulnerability and impact.
+2. Reproduction steps or proof of concept (PoC).
+3. Affected component (webhook, HMAC signature, GitHub API, dashboard, CLI, Docker, worker, etc.).
+4. Affected version/commit.
+5. Suggested mitigation, if any.
 
-### O que esperar
+### What to expect
 
-- **Confirmação inicial:** até 72 horas.
-- **Triagem:** avaliação de severidade/impacto e plano de correção.
-- **Correção:** patch e release conforme criticidade.
-- **Divulgação:** coordenada após correção disponível, quando aplicável.
+- **Acknowledgement:** within 72 hours.
+- **Triage/update:** as soon as impact and severity are confirmed.
+- **Fix & disclosure:** coordinated after a patch is available; you'll be credited (if you want).
 
-## Escopo
+## Scope / security notes
 
-Em escopo (exemplos):
-
-- Bypass de validação de assinatura HMAC do webhook.
-- Exposição de segredos/tokens por logs, endpoints, dashboard ou erros.
-- SSRF, injection, path traversal, auth bypass, RCE.
-- Vulnerabilidades em dependências com impacto real no projeto.
-- Falhas que permitam spoofing de eventos GitHub ou envio indevido de notificações.
-
-Fora de escopo (exemplos):
-
-- Relatórios sem impacto de segurança demonstrável.
-- Spam, engenharia social, ataques físicos.
-- Vulnerabilidades apenas em serviços de terceiros fora do controle do repo.
-- Segredos expostos por usuários em forks/configurações privadas próprias.
-
-## Boas práticas operacionais
-
-- `config.yml` contém segredos e **não deve ser commitado** (já está no `.gitignore`).
-- Use `config.yml.example` como base.
-- Rotacione imediatamente: GitHub webhook secret, PAT/App private key, Discord webhooks, Telegram bot token.
-- Use HTTPS no endpoint público.
-- Mantenha dependências atualizadas; alertas do Dependabot devem ser tratados com prioridade.
+- Webhook authenticity relies on `X-Hub-Signature-256` (HMAC SHA-256) with `github.secret`. Always set a strong secret and keep HTTPS enabled.
+- Never commit or share secrets (`config.yml`, tokens, Discord/Telegram webhooks, GitHub App private keys).
+- The Cloudflare Worker is stateless and stores no event state; `CONFIG_YML_CONTENT` must be kept as a secret.

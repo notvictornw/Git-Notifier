@@ -23,7 +23,7 @@ class DiscordQueue {
     this.running = true;
     while (this.queue.length > 0) {
       const embeds = this.queue[0];
-      const success = await this.sendWithRetry(embeds);
+      await this.sendWithRetry(embeds);
       // Whether it succeeds or fails permanently, remove it to prevent blockage
       this.queue.shift();
     }

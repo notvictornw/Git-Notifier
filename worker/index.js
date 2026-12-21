@@ -269,27 +269,44 @@ function chunkText(text, max = TELEGRAM_MAX) {
   return chunks;
 }
 
-async function sendTelegram(botToken, chatId, text) {
+async function sendTelegram(botToken, chatId, text, threadId) {
   const chunks = chunkText(text);
   for (const chunk of chunks) {
-    const delivered = await sendTelegramChunk(botToken, chatId, chunk);
+    const delivered = await sendTelegramChunk(botToken, chatId, chunk, threadId);
     if (!delivered) return false;
   }
   return true;
 }
 
-async function sendTelegramChunk(botToken, chatId, text) {
+function safeTelegramToken(token) {
+  const value = String(token || '').trim();
+  if (!/^[0-9]+:[A-Za-z0-9_-]+$/.test(value)) throw new Error('Invalid TELEGRAM_BOT_TOKEN format');
+  return value;
+}
+
+async function sendTelegramChunk(botToken, chatId, text, threadId) {
+  const safeToken = safeTelegramToken(botToken);
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     try {
-      const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+      const payload = {
+        chat_id: chatId,
+        text,
+        parse_mode: 'HTML',
+        disable_web_page_preview: true
+      };
+      if (threadId !== undefined && threadId !== null && String(threadId).trim() !== '') {
+        const numericThreadId = Number(threadId);
+        payload.message_thread_id = Number.isFinite(numericThreadId) ? numericThreadId : threadId;
+      }
+
+      const endpoint = new URL(`https://api.telegram.org/bot${safeToken}/sendMessage`);
+      if (endpoint.protocol !== 'https:' || endpoint.hostname !== 'api.telegram.org') {
+        throw new Error('Invalid Telegram endpoint');
+      }
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text,
-          parse_mode: 'HTML',
-          disable_web_page_preview: true
-        })
+        body: JSON.stringify(payload)
       });
       const data = await response.json().catch(() => ({}));
 

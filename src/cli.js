@@ -27,6 +27,10 @@ function argPos(index) {
   return args[index] || '';
 }
 
+function safeOut(value) {
+  return String(value ?? '').replace(/[\r\n\u2028\u2029]+/g, ' ').replace(/[\x00-\x1f\x7f]/g, '');
+}
+
 async function main() {
   const cmd = argPos(0);
   const repo = argPos(1);
@@ -55,7 +59,7 @@ async function main() {
       const deliveries = repo
         ? await (async () => { const r = await buildDigest(repo); const { formatDigestDiscordEmbeds, formatDigestMarkdown } = await import('./services/digest.js'); const notifier = (await import('./services/notifier.js')).default; const { formatDigestForTelegram } = await import('./services/telegram.js'); await notifier.notify(r.repo, { embeds: formatDigestDiscordEmbeds(r), text: formatDigestMarkdown(r), telegramText: formatDigestForTelegram(r) }); return [{ repo: r.repo, ok: true }]; })()
         : await runDigestJob('cli');
-      console.log(json ? JSON.stringify(deliveries, null, 2) : deliveries.map((d) => `${d.ok ? 'OK' : 'FAIL'} ${d.repo}${d.error ? ` - ${d.error}` : ''}`).join('\n'));
+      console.log(json ? JSON.stringify(deliveries, null, 2) : deliveries.map((d) => `${d.ok ? 'OK' : 'FAIL'} ${safeOut(d.repo)}${d.error ? ` - ${safeOut(d.error)}` : ''}`).join('\n'));
       return;
     }
     const reports = repo ? [await buildDigest(repo)] : await buildDigestsForAllRepos();

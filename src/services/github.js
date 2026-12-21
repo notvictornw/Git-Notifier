@@ -5,6 +5,35 @@ import logger from '../utilities/logger.js';
 const API_BASE = config.github.apiBase.replace(/\/$/, '');
 const GRAPHQL_URL = config.github.graphqlUrl;
 
+function getAllowedHosts() {
+  const hosts = new Set();
+  for (const raw of [API_BASE, GRAPHQL_URL]) {
+    try {
+      const u = new URL(raw);
+      if (u.hostname) hosts.add(u.hostname.toLowerCase());
+    } catch {
+      // ignore invalid config URL; fetch will fail safely later
+    }
+  }
+  return hosts;
+}
+
+function assertSafeGitHubUrl(input) {
+  const base = new URL(`${API_BASE}/`);
+  const url = new URL(String(input || ''), base);
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+    throw new Error(`Blocked GitHub request with unsupported protocol: ${url.protocol}`);
+  }
+  const allowedHosts = getAllowedHosts();
+  if (!allowedHosts.has(url.hostname.toLowerCase())) {
+    throw new Error(`Blocked GitHub request to disallowed host: ${url.hostname}`);
+  }
+  if (url.username || url.password) {
+    throw new Error('Blocked GitHub request with embedded credentials');
+  }
+  return url.toString();
+}
+
 let installationTokenCache = { token: '', expiresAt: 0 };
 
 function base64url(input) {
@@ -82,7 +111,8 @@ async function githubFetch(path, options = {}) {
   };
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  const url = path.startsWith('http') ? path : `${API_BASE}${path.startsWith('/') ? '' : '/'}${path}`;
+  const rawUrl = path.startsWith('http') ? path : `${API_BASE}${path.startsWith('/') ? '' : '/'}${path}`;
+  const url = assertSafeGitHubUrl(rawUrl);
   const res = await fetch(url, { ...options, headers });
   if (!res.ok) {
     const text = await res.text().catch(() => '');
@@ -97,7 +127,8 @@ async function githubFetch(path, options = {}) {
 export async function graphql(query, variables = {}) {
   const token = await getAuthToken();
   if (!token) throw new Error('GitHub API token/app not configured for GraphQL');
-  const res = await fetch(GRAPHQL_URL, {
+  const graphqlUrl = assertSafeGitHubUrl(GRAPHQL_URL);
+  const res = await fetch(graphqlUrl, {
     method: 'POST',
     headers: {
       Accept: 'application/vnd.github+json',

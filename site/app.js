@@ -114,13 +114,33 @@
   let state = { repos: [], health: [], digest: [] };
   let sourceMode = 'mock'; // live | sample | mock
 
+  function renderI18nValue(el, val) {
+    // Only our static I18N strings reach here. Render a tiny safe subset (<span class="mono">...</span>) without innerHTML.
+    const s = String(val ?? '');
+    const tokenRe = /<span class="mono">([^<]*)<\/span>/g;
+    if (!tokenRe.test(s)) { el.textContent = s; return; }
+    tokenRe.lastIndex = 0;
+    el.textContent = '';
+    let last = 0;
+    let m;
+    while ((m = tokenRe.exec(s)) !== null) {
+      if (m.index > last) el.appendChild(document.createTextNode(s.slice(last, m.index)));
+      const span = document.createElement('span');
+      span.className = 'mono';
+      span.textContent = m[1];
+      el.appendChild(span);
+      last = m.index + m[0].length;
+    }
+    if (last < s.length) el.appendChild(document.createTextNode(s.slice(last)));
+  }
+
   function applyI18n() {
     document.documentElement.lang = lang === 'pt-BR' ? 'pt-BR' : 'en';
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       const k = el.getAttribute('data-i18n');
       const val = t(k);
       if (val == null) return;
-      if (/[<>&]/.test(val)) el.innerHTML = val; else el.textContent = val;
+      renderI18nValue(el, val);
     });
     const btn = document.getElementById('btn-lang');
     if (btn) { btn.textContent = lang === 'pt-BR' ? 'EN' : 'PT'; btn.setAttribute('aria-label', lang === 'pt-BR' ? 'Switch to English' : 'Mudar para português'); }
@@ -189,7 +209,6 @@
   // ---------------- helpers ----------------
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val ?? ''); };
   function fmtDate(iso) { if (!iso) return '-'; try { return new Date(iso).toLocaleString(lang === 'pt-BR' ? 'pt-BR' : 'en-US', { dateStyle: 'short', timeStyle: 'short' }); } catch { return iso; } }
   function scoreClass(n) { return n >= 80 ? 'ok' : n >= 60 ? 'warn' : 'bad'; }
   function currentRepoName() { const v = ($('#demo-repo') || $('#sample-select'))?.value; return (!v || v === 'all') ? null : v; }
@@ -361,7 +380,7 @@
       { key:'notif', t:'tour.3.t', d:'tour.3.d', target:'#panel-discord' },
       { key:'dash', t:'tour.4.t', d:'tour.4.d', target:'#panel-dashboard' },
     ];
-    let idx = 0; let timer = null;
+    let idx = 0;
     const tour = $('#tour'), title = $('#tour-title'), text = $('#tour-text'), stepEl = $('#tour-step'), next = $('#tour-next'), skip = $('#tour-skip');
     function show(i) {
       idx = i; const s = steps[idx];
@@ -381,7 +400,7 @@
       document.querySelectorAll('.tour-highlight').forEach(n=>n.classList.remove('tour-highlight'));
       const el = document.querySelector(sel); if (el) el.classList.add('tour-highlight');
     }
-    function close() { tour.classList.remove('open'); tour.setAttribute('aria-hidden','true'); document.querySelectorAll('.tour-highlight').forEach(n=>n.classList.remove('tour-highlight')); if (timer) { clearTimeout(timer); timer=null; } }
+    function close() { tour.classList.remove('open'); tour.setAttribute('aria-hidden','true'); document.querySelectorAll('.tour-highlight').forEach(n=>n.classList.remove('tour-highlight')); }
     next.addEventListener('click', () => { if (idx >= steps.length - 1) close(); else show(idx+1); });
     skip.addEventListener('click', close);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && tour.classList.contains('open')) close(); });
@@ -393,6 +412,11 @@
     if (!('IntersectionObserver' in window)) { items.forEach(i=>i.classList.add('in')); return; }
     const io = new IntersectionObserver((entries) => { entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }); }, { threshold: 0.12 });
     items.forEach(i=>io.observe(i));
+  }
+
+  function renderAll() {
+    renderDashboard();
+    renderDigest();
   }
 
   function initRepoSelect() {

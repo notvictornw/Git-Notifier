@@ -4,7 +4,7 @@ import logger from '../utilities/logger.js';
 export class DiscordAdapter {
   constructor() { this.name = 'discord'; }
   async send(ctx) {
-    const { repoCfg, embeds = [], text = '' } = ctx;
+    const { repoCfg, embeds = [] } = ctx;
     const webhook = repoCfg.discord;
     if (!webhook || !embeds.length) return { ok: false, skipped: true, reason: 'no-webhook-or-embeds' };
     try {

@@ -1,5 +1,3 @@
-import logger from '../utilities/logger.js';
-
 const SEVERITY_COLORS = {
   info: 3447003,
   success: 3066993,

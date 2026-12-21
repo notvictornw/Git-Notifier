@@ -56,12 +56,6 @@ function daysSince(iso) {
   return Math.floor((Date.now() - t) / (24 * 60 * 60 * 1000));
 }
 
-function pick(obj, keys) {
-  const out = {};
-  for (const k of keys) out[k] = obj[k];
-  return out;
-}
-
 async function listPublicRepos(owner) {
   const repos = await gh(`${API}/users/${encodeURIComponent(owner)}/repos?per_page=100&type=owner&sort=pushed`);
   return (Array.isArray(repos) ? repos : [])

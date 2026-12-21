@@ -1,5 +1,4 @@
 import config from '../config/config.js';
-import logger from '../utilities/logger.js';
 
 const API_ROOT = 'https://api.telegram.org';
 

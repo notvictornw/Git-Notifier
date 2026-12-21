@@ -1,5 +1,4 @@
 import express from 'express';
-import config from '../config/config.js';
 import logger from '../utilities/logger.js';
 import { buildDigest, buildDigestsForAllRepos, formatDigestMarkdown, formatDigestDiscordEmbeds } from '../services/digest.js';
 import notifier from '../services/notifier.js';

@@ -1,0 +1,603 @@
+{
+  "exportedAt": "2026-12-14T12:00:00.000Z",
+  "source": "git-notifier digest --json (sample export)",
+  "health": [
+    {
+      "repo": "acme/api",
+      "generatedAt": "2026-12-14T12:00:00.000Z",
+      "score": 68,
+      "info": {
+        "description": "Core API service",
+        "defaultBranch": "main",
+        "stars": 128,
+        "forks": 19,
+        "openIssuesCount": 12,
+        "pushedAt": "2026-12-13T18:40:00Z",
+        "url": "https://github.com/acme/api",
+        "private": false,
+        "archived": false,
+        "language": "TypeScript"
+      },
+      "metrics": {
+        "openPrs": 5,
+        "stalePrs": 2,
+        "openIssues": 12,
+        "staleIssues": 3,
+        "unlabeledIssues": 2,
+        "noAssigneeIssues": 4,
+        "failingRuns": 1
+      },
+      "stalePrs": [
+        {
+          "number": 142,
+          "title": "Migra??o do auth para OAuth2",
+          "url": "https://github.com/acme/api/pull/142",
+          "author": "marina",
+          "createdAt": "2026-11-30T10:00:00Z",
+          "updatedAt": "2026-12-05T10:00:00Z",
+          "ageDays": 14,
+          "idleDays": 9,
+          "draft": false,
+          "labels": [
+            "security",
+            "backend"
+          ],
+          "reviewCount": 2
+        },
+        {
+          "number": 137,
+          "title": "Cache de respostas da API",
+          "url": "https://github.com/acme/api/pull/137",
+          "author": "joao",
+          "createdAt": "2026-11-28T09:00:00Z",
+          "updatedAt": "2026-12-02T09:00:00Z",
+          "ageDays": 16,
+          "idleDays": 12,
+          "draft": true,
+          "labels": [
+            "performance"
+          ],
+          "reviewCount": 0
+        }
+      ],
+      "staleIssues": [
+        {
+          "number": 88,
+          "title": "Timeout intermitente no webhook",
+          "url": "https://github.com/acme/api/issues/88",
+          "author": "carlos",
+          "createdAt": "2026-11-10T12:00:00Z",
+          "updatedAt": "2026-11-23T12:00:00Z",
+          "ageDays": 34,
+          "idleDays": 21,
+          "labels": [
+            "bug"
+          ],
+          "assignees": [],
+          "comments": 3
+        },
+        {
+          "number": 81,
+          "title": "Melhorar retry do Telegram",
+          "url": "https://github.com/acme/api/issues/81",
+          "author": "ana",
+          "createdAt": "2026-11-12T12:00:00Z",
+          "updatedAt": "2026-11-26T12:00:00Z",
+          "ageDays": 32,
+          "idleDays": 18,
+          "labels": [
+            "enhancement"
+          ],
+          "assignees": [
+            "joao"
+          ],
+          "comments": 1
+        },
+        {
+          "number": 75,
+          "title": "Documentar vari?veis do GitHub App",
+          "url": "https://github.com/acme/api/issues/75",
+          "author": "marina",
+          "createdAt": "2026-11-15T12:00:00Z",
+          "updatedAt": "2026-11-29T12:00:00Z",
+          "ageDays": 29,
+          "idleDays": 15,
+          "labels": [
+            "docs"
+          ],
+          "assignees": [],
+          "comments": 0
+        }
+      ],
+      "unlabeledIssues": [
+        {
+          "number": 91,
+          "title": "Revisar permiss?es do token",
+          "url": "https://github.com/acme/api/issues/91",
+          "author": "rafa",
+          "createdAt": "2026-12-08T12:00:00Z",
+          "updatedAt": "2026-12-10T12:00:00Z",
+          "ageDays": 6,
+          "idleDays": 4,
+          "labels": [],
+          "assignees": [],
+          "comments": 0
+        },
+        {
+          "number": 90,
+          "title": "Padronizar nomes de workflows",
+          "url": "https://github.com/acme/api/issues/90",
+          "author": "carlos",
+          "createdAt": "2026-12-07T12:00:00Z",
+          "updatedAt": "2026-12-09T12:00:00Z",
+          "ageDays": 7,
+          "idleDays": 5,
+          "labels": [],
+          "assignees": [],
+          "comments": 2
+        }
+      ],
+      "noAssigneeIssues": [
+        {
+          "number": 88,
+          "title": "Timeout intermitente no webhook",
+          "url": "https://github.com/acme/api/issues/88",
+          "author": "carlos",
+          "createdAt": "2026-11-10T12:00:00Z",
+          "updatedAt": "2026-11-23T12:00:00Z",
+          "ageDays": 34,
+          "idleDays": 21,
+          "labels": [
+            "bug"
+          ],
+          "assignees": [],
+          "comments": 3
+        },
+        {
+          "number": 75,
+          "title": "Documentar vari?veis do GitHub App",
+          "url": "https://github.com/acme/api/issues/75",
+          "author": "marina",
+          "createdAt": "2026-11-15T12:00:00Z",
+          "updatedAt": "2026-11-29T12:00:00Z",
+          "ageDays": 29,
+          "idleDays": 15,
+          "labels": [
+            "docs"
+          ],
+          "assignees": [],
+          "comments": 0
+        },
+        {
+          "number": 91,
+          "title": "Revisar permiss?es do token",
+          "url": "https://github.com/acme/api/issues/91",
+          "author": "rafa",
+          "createdAt": "2026-12-08T12:00:00Z",
+          "updatedAt": "2026-12-10T12:00:00Z",
+          "ageDays": 6,
+          "idleDays": 4,
+          "labels": [],
+          "assignees": [],
+          "comments": 0
+        },
+        {
+          "number": 90,
+          "title": "Padronizar nomes de workflows",
+          "url": "https://github.com/acme/api/issues/90",
+          "author": "carlos",
+          "createdAt": "2026-12-07T12:00:00Z",
+          "updatedAt": "2026-12-09T12:00:00Z",
+          "ageDays": 7,
+          "idleDays": 5,
+          "labels": [],
+          "assignees": [],
+          "comments": 2
+        }
+      ],
+      "failingRuns": [
+        {
+          "id": 98231,
+          "name": "CI",
+          "branch": "main",
+          "event": "push",
+          "status": "completed",
+          "conclusion": "failure",
+          "url": "https://github.com/acme/api/actions/runs/98231",
+          "createdAt": "2026-12-14T09:18:00Z",
+          "updatedAt": "2026-12-14T09:22:00Z",
+          "actor": "marina"
+        }
+      ],
+      "recentRuns": [
+        {
+          "id": 98231,
+          "name": "CI",
+          "branch": "main",
+          "event": "push",
+          "status": "completed",
+          "conclusion": "failure",
+          "url": "https://github.com/acme/api/actions/runs/98231",
+          "createdAt": "2026-12-14T09:18:00Z",
+          "updatedAt": "2026-12-14T09:22:00Z",
+          "actor": "marina"
+        },
+        {
+          "id": 98220,
+          "name": "Release",
+          "branch": "main",
+          "event": "workflow_dispatch",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/acme/api/actions/runs/98220",
+          "createdAt": "2026-12-13T16:00:00Z",
+          "updatedAt": "2026-12-13T16:05:00Z",
+          "actor": "joao"
+        },
+        {
+          "id": 98210,
+          "name": "Lint",
+          "branch": "feat/rate-limit",
+          "event": "pull_request",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/acme/api/actions/runs/98210",
+          "createdAt": "2026-12-14T11:40:00Z",
+          "updatedAt": "2026-12-14T11:42:00Z",
+          "actor": "marina"
+        }
+      ],
+      "openPrs": [
+        {
+          "number": 142,
+          "title": "Migra??o do auth para OAuth2",
+          "url": "https://github.com/acme/api/pull/142",
+          "author": "marina",
+          "createdAt": "2026-11-30T10:00:00Z",
+          "updatedAt": "2026-12-05T10:00:00Z",
+          "ageDays": 14,
+          "idleDays": 9,
+          "draft": false,
+          "labels": [
+            "security",
+            "backend"
+          ],
+          "reviewCount": 2
+        },
+        {
+          "number": 137,
+          "title": "Cache de respostas da API",
+          "url": "https://github.com/acme/api/pull/137",
+          "author": "joao",
+          "createdAt": "2026-11-28T09:00:00Z",
+          "updatedAt": "2026-12-02T09:00:00Z",
+          "ageDays": 16,
+          "idleDays": 12,
+          "draft": true,
+          "labels": [
+            "performance"
+          ],
+          "reviewCount": 0
+        },
+        {
+          "number": 143,
+          "title": "Adicionar rate limit por instala??o",
+          "url": "https://github.com/acme/api/pull/143",
+          "author": "marina",
+          "createdAt": "2026-12-13T10:00:00Z",
+          "updatedAt": "2026-12-14T10:00:00Z",
+          "ageDays": 1,
+          "idleDays": 0,
+          "draft": false,
+          "labels": [
+            "backend",
+            "security"
+          ],
+          "reviewCount": 2
+        },
+        {
+          "number": 141,
+          "title": "Refatorar parser de eventos",
+          "url": "https://github.com/acme/api/pull/141",
+          "author": "rafa",
+          "createdAt": "2026-12-11T10:00:00Z",
+          "updatedAt": "2026-12-12T10:00:00Z",
+          "ageDays": 3,
+          "idleDays": 2,
+          "draft": false,
+          "labels": [
+            "refactor"
+          ],
+          "reviewCount": 1
+        },
+        {
+          "number": 139,
+          "title": "Atualizar depend?ncias de seguran?a",
+          "url": "https://github.com/acme/api/pull/139",
+          "author": "bot",
+          "createdAt": "2026-12-09T10:00:00Z",
+          "updatedAt": "2026-12-10T10:00:00Z",
+          "ageDays": 5,
+          "idleDays": 4,
+          "draft": false,
+          "labels": [
+            "dependencies"
+          ],
+          "reviewCount": 0
+        }
+      ]
+    },
+    {
+      "repo": "acme/webapp",
+      "generatedAt": "2026-12-14T12:00:00Z",
+      "score": 86,
+      "info": {
+        "description": "Frontend web app",
+        "defaultBranch": "main",
+        "stars": 54,
+        "forks": 7,
+        "openIssuesCount": 4,
+        "pushedAt": "2026-12-14T08:10:00Z",
+        "url": "https://github.com/acme/webapp",
+        "private": false,
+        "archived": false,
+        "language": "JavaScript"
+      },
+      "metrics": {
+        "openPrs": 2,
+        "stalePrs": 0,
+        "openIssues": 4,
+        "staleIssues": 1,
+        "unlabeledIssues": 0,
+        "noAssigneeIssues": 1,
+        "failingRuns": 0
+      },
+      "stalePrs": [],
+      "staleIssues": [
+        {
+          "number": 55,
+          "title": "Ajustar layout mobile do dashboard",
+          "url": "https://github.com/acme/webapp/issues/55",
+          "author": "luiza",
+          "createdAt": "2026-11-20T12:00:00Z",
+          "updatedAt": "2026-11-28T12:00:00Z",
+          "ageDays": 24,
+          "idleDays": 16,
+          "labels": [
+            "ui"
+          ],
+          "assignees": [],
+          "comments": 1
+        }
+      ],
+      "unlabeledIssues": [],
+      "noAssigneeIssues": [
+        {
+          "number": 55,
+          "title": "Ajustar layout mobile do dashboard",
+          "url": "https://github.com/acme/webapp/issues/55",
+          "author": "luiza",
+          "createdAt": "2026-11-20T12:00:00Z",
+          "updatedAt": "2026-11-28T12:00:00Z",
+          "ageDays": 24,
+          "idleDays": 16,
+          "labels": [
+            "ui"
+          ],
+          "assignees": [],
+          "comments": 1
+        }
+      ],
+      "failingRuns": [],
+      "recentRuns": [
+        {
+          "id": 77102,
+          "name": "CI",
+          "branch": "main",
+          "event": "push",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/acme/webapp/actions/runs/77102",
+          "createdAt": "2026-12-14T08:05:00Z",
+          "updatedAt": "2026-12-14T08:09:00Z",
+          "actor": "luiza"
+        },
+        {
+          "id": 77090,
+          "name": "Preview",
+          "branch": "feat/ui-polish",
+          "event": "pull_request",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/acme/webapp/actions/runs/77090",
+          "createdAt": "2026-12-13T17:00:00Z",
+          "updatedAt": "2026-12-13T17:04:00Z",
+          "actor": "paulo"
+        }
+      ],
+      "openPrs": [
+        {
+          "number": 61,
+          "title": "Polir estados vazios da UI",
+          "url": "https://github.com/acme/webapp/pull/61",
+          "author": "luiza",
+          "createdAt": "2026-12-12T10:00:00Z",
+          "updatedAt": "2026-12-13T10:00:00Z",
+          "ageDays": 2,
+          "idleDays": 1,
+          "draft": false,
+          "labels": [
+            "ui"
+          ],
+          "reviewCount": 1
+        },
+        {
+          "number": 60,
+          "title": "Adicionar testes do onboarding",
+          "url": "https://github.com/acme/webapp/pull/60",
+          "author": "paulo",
+          "createdAt": "2026-12-10T10:00:00Z",
+          "updatedAt": "2026-12-11T10:00:00Z",
+          "ageDays": 4,
+          "idleDays": 3,
+          "draft": false,
+          "labels": [
+            "tests"
+          ],
+          "reviewCount": 0
+        }
+      ]
+    }
+  ],
+  "digest": [
+    {
+      "repo": "acme/api",
+      "generatedAt": "2026-12-14T12:00:00.000Z",
+      "window": "Last 24h / stale PR>7d, issues>14d",
+      "maxItems": 10,
+      "counts": {
+        "openPrs": 5,
+        "stalePrs": 2,
+        "openIssues": 12,
+        "staleIssues": 3,
+        "unlabeledIssues": 2,
+        "failingActions": 1
+      },
+      "stalePrs": [
+        {
+          "number": 142,
+          "title": "Migra??o do auth para OAuth2",
+          "url": "https://github.com/acme/api/pull/142",
+          "author": "marina",
+          "ageDays": 14,
+          "updatedDays": 9,
+          "draft": false,
+          "labels": [
+            "security",
+            "backend"
+          ],
+          "requestedReviewers": [
+            "rafa"
+          ]
+        },
+        {
+          "number": 137,
+          "title": "Cache de respostas da API",
+          "url": "https://github.com/acme/api/pull/137",
+          "author": "joao",
+          "ageDays": 16,
+          "updatedDays": 12,
+          "draft": true,
+          "labels": [
+            "performance"
+          ],
+          "requestedReviewers": []
+        }
+      ],
+      "staleIssues": [
+        {
+          "number": 88,
+          "title": "Timeout intermitente no webhook",
+          "url": "https://github.com/acme/api/issues/88",
+          "author": "carlos",
+          "ageDays": 34,
+          "updatedDays": 21,
+          "labels": [
+            "bug"
+          ],
+          "comments": 3
+        },
+        {
+          "number": 81,
+          "title": "Melhorar retry do Telegram",
+          "url": "https://github.com/acme/api/issues/81",
+          "author": "ana",
+          "ageDays": 32,
+          "updatedDays": 18,
+          "labels": [
+            "enhancement"
+          ],
+          "comments": 1
+        },
+        {
+          "number": 75,
+          "title": "Documentar vari?veis do GitHub App",
+          "url": "https://github.com/acme/api/issues/75",
+          "author": "marina",
+          "ageDays": 29,
+          "updatedDays": 15,
+          "labels": [
+            "docs"
+          ],
+          "comments": 0
+        }
+      ],
+      "unlabeledIssues": [
+        {
+          "number": 91,
+          "title": "Revisar permiss?es do token",
+          "url": "https://github.com/acme/api/issues/91",
+          "author": "rafa",
+          "ageDays": 6,
+          "updatedDays": 4,
+          "labels": [],
+          "comments": 0
+        },
+        {
+          "number": 90,
+          "title": "Padronizar nomes de workflows",
+          "url": "https://github.com/acme/api/issues/90",
+          "author": "carlos",
+          "ageDays": 7,
+          "updatedDays": 5,
+          "labels": [],
+          "comments": 2
+        }
+      ],
+      "failingActions": [
+        {
+          "id": 98231,
+          "name": "CI",
+          "branch": "main",
+          "conclusion": "failure",
+          "url": "https://github.com/acme/api/actions/runs/98231",
+          "createdAt": "2026-12-14T09:18:00Z",
+          "actor": "marina"
+        }
+      ],
+      "openPrs": []
+    },
+    {
+      "repo": "acme/webapp",
+      "generatedAt": "2026-12-14T12:00:00.000Z",
+      "window": "Last 24h / stale PR>7d, issues>14d",
+      "maxItems": 10,
+      "counts": {
+        "openPrs": 2,
+        "stalePrs": 0,
+        "openIssues": 4,
+        "staleIssues": 1,
+        "unlabeledIssues": 0,
+        "failingActions": 0
+      },
+      "stalePrs": [],
+      "staleIssues": [
+        {
+          "number": 55,
+          "title": "Ajustar layout mobile do dashboard",
+          "url": "https://github.com/acme/webapp/issues/55",
+          "author": "luiza",
+          "ageDays": 24,
+          "updatedDays": 16,
+          "labels": [
+            "ui"
+          ],
+          "comments": 1
+        }
+      ],
+      "unlabeledIssues": [],
+      "failingActions": [],
+      "openPrs": []
+    }
+  ]
+}

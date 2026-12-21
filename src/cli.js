@@ -73,6 +73,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error(err.message || err);
+  console.error(safeOut(err && err.message ? err.message : err));
   process.exit(1);
 });

@@ -4,34 +4,51 @@ import logger from '../utilities/logger.js';
 
 const API_BASE = config.github.apiBase.replace(/\/$/, '');
 const GRAPHQL_URL = config.github.graphqlUrl;
+const ALLOWED_GITHUB_HOSTS = new Set(['api.github.com', 'github.com', 'uploads.github.com']);
 
-function getAllowedHosts() {
-  const hosts = new Set();
-  for (const raw of [API_BASE, GRAPHQL_URL]) {
-    try {
-      const u = new URL(raw);
-      if (u.hostname) hosts.add(u.hostname.toLowerCase());
-    } catch {
-      // ignore invalid config URL; fetch will fail safely later
-    }
+function normalizeAllowedBase(raw, fallback) {
+  try {
+    const u = new URL(String(raw || ''));
+    if (u.protocol !== 'https:') return new URL(fallback);
+    if (!ALLOWED_GITHUB_HOSTS.has(u.hostname.toLowerCase())) return new URL(fallback);
+    if (u.username || u.password) return new URL(fallback);
+    return u;
+  } catch {
+    return new URL(fallback);
   }
-  return hosts;
 }
 
-function assertSafeGitHubUrl(input) {
-  const base = new URL(`${API_BASE}/`);
-  const url = new URL(String(input || ''), base);
-  if (url.protocol !== 'https:' && url.protocol !== 'http:') {
-    throw new Error(`Blocked GitHub request with unsupported protocol: ${url.protocol}`);
+const SAFE_API_BASE = normalizeAllowedBase(API_BASE, 'https://api.github.com');
+const SAFE_GRAPHQL_URL = normalizeAllowedBase(GRAPHQL_URL, 'https://api.github.com/graphql');
+
+function buildSafeGitHubUrl(input) {
+  const raw = String(input || '');
+  let parsed;
+  if (/^https?:\/\//i.test(raw)) {
+    parsed = new URL(raw);
+  } else {
+    const path = raw.startsWith('/') ? raw : `/${raw}`;
+    parsed = new URL(path, SAFE_API_BASE.origin);
   }
-  const allowedHosts = getAllowedHosts();
-  if (!allowedHosts.has(url.hostname.toLowerCase())) {
-    throw new Error(`Blocked GitHub request to disallowed host: ${url.hostname}`);
+
+  if (parsed.protocol !== 'https:') {
+    throw new Error(`Blocked GitHub request with unsupported protocol: ${parsed.protocol}`);
   }
-  if (url.username || url.password) {
+  const host = parsed.hostname.toLowerCase();
+  if (!ALLOWED_GITHUB_HOSTS.has(host)) {
+    throw new Error(`Blocked GitHub request to disallowed host: ${parsed.hostname}`);
+  }
+  if (parsed.username || parsed.password) {
     throw new Error('Blocked GitHub request with embedded credentials');
   }
-  return url.toString();
+
+  // Rebuild from validated parts to avoid passing through tainted URL objects/strings.
+  const safe = new URL('https://api.github.com/');
+  safe.protocol = 'https:';
+  safe.hostname = host;
+  safe.pathname = parsed.pathname;
+  safe.search = parsed.search;
+  return safe;
 }
 
 let installationTokenCache = { token: '', expiresAt: 0 };

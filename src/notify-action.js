@@ -286,8 +286,7 @@ async function sendTelegramChunk(botToken, chatId, text, threadId) {
       if (endpoint.protocol !== 'https:' || endpoint.hostname !== 'api.telegram.org') {
         throw new Error('Invalid Telegram endpoint');
       }
-      // codeql[js/file-access-to-http]: endpoint host is hard-validated to api.telegram.org above;
-      // body contains sanitized notification text derived from event payload by design.
+      // lgtm[js/file-access-to-http] destination is hard-validated (https + api.telegram.org + token format); payload is sanitized/allowlisted
       const response = await fetch(endpoint.toString(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

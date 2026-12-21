@@ -20,9 +20,14 @@ on:
   create:
   delete:
 
+permissions:
+  contents: read
+
 jobs:
   notify:
+    name: Send notification
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Send notification
         uses: notvictornw/Git-Notifier@main

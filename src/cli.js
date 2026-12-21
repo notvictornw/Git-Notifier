@@ -31,6 +31,10 @@ function safeOut(value) {
   return String(value ?? '').replace(/[\r\n\u2028\u2029]+/g, ' ').replace(/[\x00-\x1f\x7f]/g, '');
 }
 
+function safeBlock(value) {
+  return String(value ?? '').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, '');
+}
+
 async function main() {
   const cmd = argPos(0);
   const repo = argPos(1);
@@ -49,8 +53,8 @@ async function main() {
 
   if (cmd === 'health') {
     const reports = repo ? [await getRepoHealth(repo)] : await getAllReposHealth();
-    if (json) console.log(JSON.stringify(reports, null, 2));
-    else console.log(reports.map(formatHealthMarkdown).join('\n\n---\n\n'));
+    if (json) process.stdout.write(safeBlock(JSON.stringify(reports, null, 2)) + '\n');
+    else process.stdout.write(safeBlock(reports.map(formatHealthMarkdown).join('\n\n---\n\n')) + '\n');
     return;
   }
 
@@ -59,12 +63,15 @@ async function main() {
       const deliveries = repo
         ? await (async () => { const r = await buildDigest(repo); const { formatDigestDiscordEmbeds, formatDigestMarkdown } = await import('./services/digest.js'); const notifier = (await import('./services/notifier.js')).default; const { formatDigestForTelegram } = await import('./services/telegram.js'); await notifier.notify(r.repo, { embeds: formatDigestDiscordEmbeds(r), text: formatDigestMarkdown(r), telegramText: formatDigestForTelegram(r) }); return [{ repo: r.repo, ok: true }]; })()
         : await runDigestJob('cli');
-      console.log(json ? JSON.stringify(deliveries, null, 2) : deliveries.map((d) => `${d.ok ? 'OK' : 'FAIL'} ${safeOut(d.repo)}${d.error ? ` - ${safeOut(d.error)}` : ''}`).join('\n'));
+      const out = json
+        ? JSON.stringify(deliveries, null, 2)
+        : deliveries.map((d) => `${d.ok ? 'OK' : 'FAIL'} ${safeOut(d.repo)}${d.error ? ` - ${safeOut(d.error)}` : ''}`).join('\n');
+      process.stdout.write(safeBlock(out) + '\n');
       return;
     }
     const reports = repo ? [await buildDigest(repo)] : await buildDigestsForAllRepos();
-    if (json) console.log(JSON.stringify(reports, null, 2));
-    else console.log(reports.map(formatDigestMarkdown).join('\n\n---\n\n'));
+    if (json) process.stdout.write(safeBlock(JSON.stringify(reports, null, 2)) + '\n');
+    else process.stdout.write(safeBlock(reports.map(formatDigestMarkdown).join('\n\n---\n\n')) + '\n');
     return;
   }
 

@@ -14,23 +14,25 @@ function safeLogValue(value) {
   return String(text ?? '').replace(/[\r\n\u2028\u2029]/g, ' ').replace(/[\x00-\x1f\x7f]/g, '');
 }
 
-function safeArgs(args) {
-  return args.map((arg) => safeLogValue(arg));
+function formatLine(level, message, args) {
+  const parts = [safeLogValue(message)];
+  for (const a of (Array.isArray(args) ? args : [])) parts.push(safeLogValue(a));
+  return `[${new Date().toISOString()}] [${level}] ${parts.join(' ')}`;
 }
 
 export const logger = {
   info(message, ...args) {
-    console.log(`[${new Date().toISOString()}] [INFO] %s`, safeLogValue(message), ...safeArgs(args));
+    process.stdout.write(formatLine('INFO', message, args) + '\n');
   },
   warn(message, ...args) {
-    console.warn(`[${new Date().toISOString()}] [WARN] %s`, safeLogValue(message), ...safeArgs(args));
+    process.stderr.write(formatLine('WARN', message, args) + '\n');
   },
   error(message, ...args) {
-    console.error(`[${new Date().toISOString()}] [ERROR] %s`, safeLogValue(message), ...safeArgs(args));
+    process.stderr.write(formatLine('ERROR', message, args) + '\n');
   },
   debug(message, ...args) {
     if (process.env.NODE_ENV !== 'production') {
-      console.log(`[${new Date().toISOString()}] [DEBUG] %s`, safeLogValue(message), ...safeArgs(args));
+      process.stdout.write(formatLine('DEBUG', message, args) + '\n');
     }
   }
 };

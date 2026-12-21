@@ -365,25 +365,25 @@
   function initLightbox() {
     const lb = $('#lightbox'), img = $('#lightbox-img'), cap = $('#lightbox-cap'), close = $('#lightbox-close');
     if (!lb) return;
+    const ALLOWED_LIGHTBOX_IMAGES = new Map([
+      ['assets/screenshot-dashboard-real.png', 'assets/screenshot-dashboard-real.png'],
+      ['assets/screenshot-discord.png', 'assets/screenshot-discord.png'],
+      ['./assets/screenshot-dashboard-real.png', 'assets/screenshot-dashboard-real.png'],
+      ['./assets/screenshot-discord.png', 'assets/screenshot-discord.png']
+    ]);
     function safeAssetUrl(src) {
-      const raw = String(src || '').trim();
-      if (!raw) return '';
-      // allow only same-origin relative asset paths (block javascript:, data:, http(s) remote)
-      if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(raw) || raw.startsWith('//')) return '';
-      const clean = raw.replace(/\\/g, '/');
-      if (!clean.startsWith('assets/') && !clean.startsWith('./assets/') && !clean.startsWith('/assets/')) return '';
-      if (!/\.(png|jpe?g|webp|gif|svg)(\?.*)?$/i.test(clean)) return '';
-      return clean;
+      const raw = String(src || '').trim().replace(/\\/g, '/');
+      return ALLOWED_LIGHTBOX_IMAGES.get(raw) || '';
     }
     function open(src, caption) {
       const safeSrc = safeAssetUrl(src);
       if (!safeSrc) return;
-      img.src = safeSrc;
+      img.setAttribute('src', safeSrc);
       img.alt = String(caption || '');
       cap.textContent = String(caption || '');
       lb.classList.add('open');
-      lb.setAttribute('aria-hidden','false');
-      document.body.style.overflow='hidden';
+      lb.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
       close.focus();
     }
     function shut() { lb.classList.remove('open'); lb.setAttribute('aria-hidden','true'); document.body.style.overflow=''; img.src=''; }

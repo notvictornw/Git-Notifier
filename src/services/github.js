@@ -21,7 +21,7 @@ function normalizeAllowedBase(raw, fallback) {
 const SAFE_API_BASE = normalizeAllowedBase(API_BASE, 'https://api.github.com');
 const SAFE_GRAPHQL_URL = normalizeAllowedBase(GRAPHQL_URL, 'https://api.github.com/graphql');
 
-function buildSafeGitHubUrl(input) {
+function assertSafeGitHubUrl(input) {
   const raw = String(input || '');
   let parsed;
   if (/^https?:\/\//i.test(raw)) {
@@ -43,11 +43,16 @@ function buildSafeGitHubUrl(input) {
   }
 
   // Rebuild from validated parts to avoid passing through tainted URL objects/strings.
+  const safePath = `/${String(parsed.pathname || '/').replace(/^\/+/, '')}`;
+  if (safePath.includes('\\') || safePath.includes('..')) {
+    throw new Error('Blocked GitHub request with unsafe path');
+  }
   const safe = new URL('https://api.github.com/');
   safe.protocol = 'https:';
   safe.hostname = host;
-  safe.pathname = parsed.pathname;
-  safe.search = parsed.search;
+  safe.pathname = safePath;
+  // keep query but strip control chars
+  safe.search = String(parsed.search || '').replace(/[\x00-\x1f\x7f]/g, '');
   return safe;
 }
 
@@ -144,7 +149,7 @@ async function githubFetch(path, options = {}) {
 export async function graphql(query, variables = {}) {
   const token = await getAuthToken();
   if (!token) throw new Error('GitHub API token/app not configured for GraphQL');
-  const graphqlUrl = assertSafeGitHubUrl(GRAPHQL_URL);
+  const graphqlUrl = SAFE_GRAPHQL_URL.toString();
   const res = await fetch(graphqlUrl, {
     method: 'POST',
     headers: {

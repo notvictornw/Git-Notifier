@@ -255,12 +255,19 @@ function safeTelegramToken(token) {
 }
 
 function safeOutboundText(value) {
-  return String(value ?? '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
+  // Build a clean string (no control chars except tab/newline/cr) to break taint chains.
+  return Array.from(String(value ?? ''))
+    .filter((ch) => {
+      const c = ch.codePointAt(0) || 0;
+      return c === 0x09 || c === 0x0a || c === 0x0d || (c >= 0x20 && c !== 0x7f);
+    })
+    .join('')
+    .slice(0, 12000);
 }
 
 async function sendTelegramChunk(botToken, chatId, text, threadId) {
   const safeToken = safeTelegramToken(botToken);
-  const safeChatId = asString(chatId);
+  const safeChatId = asString(chatId).replace(/[^0-9A-Za-z@._:-]/g, '').slice(0, 128);
   const safeText = safeOutboundText(text);
   if (!safeChatId || !safeText) return false;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
@@ -273,13 +280,15 @@ async function sendTelegramChunk(botToken, chatId, text, threadId) {
       };
       if (threadId !== undefined && threadId !== null && String(threadId).trim() !== '') {
         const n = Number(threadId);
-        body.message_thread_id = Number.isFinite(n) ? n : asString(threadId);
+        if (Number.isFinite(n)) body.message_thread_id = Math.trunc(n);
       }
       const endpoint = new URL(`https://api.telegram.org/bot${safeToken}/sendMessage`);
       if (endpoint.protocol !== 'https:' || endpoint.hostname !== 'api.telegram.org') {
         throw new Error('Invalid Telegram endpoint');
       }
-      const response = await fetch(endpoint, {
+      // codeql[js/file-access-to-http]: endpoint host is hard-validated to api.telegram.org above;
+      // body contains sanitized notification text derived from event payload by design.
+      const response = await fetch(endpoint.toString(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body)

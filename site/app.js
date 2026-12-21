@@ -365,7 +365,27 @@
   function initLightbox() {
     const lb = $('#lightbox'), img = $('#lightbox-img'), cap = $('#lightbox-cap'), close = $('#lightbox-close');
     if (!lb) return;
-    function open(src, caption) { img.src = src; img.alt = caption || ''; cap.textContent = caption || ''; lb.classList.add('open'); lb.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; close.focus(); }
+    function safeAssetUrl(src) {
+      const raw = String(src || '').trim();
+      if (!raw) return '';
+      // allow only same-origin relative asset paths (block javascript:, data:, http(s) remote)
+      if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(raw) || raw.startsWith('//')) return '';
+      const clean = raw.replace(/\\/g, '/');
+      if (!clean.startsWith('assets/') && !clean.startsWith('./assets/') && !clean.startsWith('/assets/')) return '';
+      if (!/\.(png|jpe?g|webp|gif|svg)(\?.*)?$/i.test(clean)) return '';
+      return clean;
+    }
+    function open(src, caption) {
+      const safeSrc = safeAssetUrl(src);
+      if (!safeSrc) return;
+      img.src = safeSrc;
+      img.alt = String(caption || '');
+      cap.textContent = String(caption || '');
+      lb.classList.add('open');
+      lb.setAttribute('aria-hidden','false');
+      document.body.style.overflow='hidden';
+      close.focus();
+    }
     function shut() { lb.classList.remove('open'); lb.setAttribute('aria-hidden','true'); document.body.style.overflow=''; img.src=''; }
     document.addEventListener('click', (e) => { const b = e.target.closest('[data-lightbox]'); if (b) { e.preventDefault(); open(b.getAttribute('data-lightbox'), b.getAttribute('data-caption')); } });
     close.addEventListener('click', shut);

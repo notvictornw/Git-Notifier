@@ -254,14 +254,26 @@ function safeTelegramToken(token) {
   return value;
 }
 
+function safeOutboundText(value) {
+  return String(value ?? '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
+}
+
 async function sendTelegramChunk(botToken, chatId, text, threadId) {
   const safeToken = safeTelegramToken(botToken);
+  const safeChatId = asString(chatId);
+  const safeText = safeOutboundText(text);
+  if (!safeChatId || !safeText) return false;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     try {
-      const body = { chat_id: chatId, text, parse_mode: 'HTML', disable_web_page_preview: true };
+      const body = {
+        chat_id: safeChatId,
+        text: safeText,
+        parse_mode: 'HTML',
+        disable_web_page_preview: true
+      };
       if (threadId !== undefined && threadId !== null && String(threadId).trim() !== '') {
         const n = Number(threadId);
-        body.message_thread_id = Number.isFinite(n) ? n : threadId;
+        body.message_thread_id = Number.isFinite(n) ? n : asString(threadId);
       }
       const endpoint = new URL(`https://api.telegram.org/bot${safeToken}/sendMessage`);
       if (endpoint.protocol !== 'https:' || endpoint.hostname !== 'api.telegram.org') {

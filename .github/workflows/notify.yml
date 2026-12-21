@@ -30,3 +30,4 @@ jobs:
           discord-webhook-url: ${{ secrets.DISCORD_WEBHOOK_URL }}
           telegram-bot-token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           telegram-chat-id: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # telegram-thread-id: ${{ secrets.TELEGRAM_THREAD_ID }}  # optional: forum topic (message_thread_id)

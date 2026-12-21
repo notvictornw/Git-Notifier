@@ -15,6 +15,10 @@ inputs:
     description: "Telegram chat/channel id."
     required: false
     default: ""
+  telegram-thread-id:
+    description: "Telegram forum topic thread id (message_thread_id). Optional; for supergroups with Topics."
+    required: false
+    default: ""
   config-yml-content:
     description: "Full config.yml content (YAML). Optional; overrides env-only mode when provided."
     required: false
@@ -55,6 +59,7 @@ runs:
         DISCORD_WEBHOOK_URL: ${{ inputs.discord-webhook-url }}
         TELEGRAM_BOT_TOKEN: ${{ inputs.telegram-bot-token }}
         TELEGRAM_CHAT_ID: ${{ inputs.telegram-chat-id }}
+        TELEGRAM_THREAD_ID: ${{ inputs.telegram-thread-id }}
         CONFIG_YML_CONTENT: ${{ inputs.config-yml-content }}
         NOTIFY_BRANCHES: ${{ inputs.notify-branches }}
         NOTIFY_EVENTS: ${{ inputs.notify-events }}

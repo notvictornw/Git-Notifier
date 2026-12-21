@@ -35,6 +35,7 @@ repositories:
 `);
   assert.equal(cfg.repositories['owner/repo'].discord, 'https://discord.com/api/webhooks/1/2');
   assert.equal(cfg.repositories['owner/repo'].digest, true);
+  assert.equal(cfg.repositories['owner/repo'].telegramThreadId, '');
 });
 
 test('config normalizes object repo mapping and env fallbacks', () => {
@@ -43,8 +44,10 @@ server: { port: 3000 }
 github: { secret: s }
 repositories:
   "Owner/Repo": { discord: "https://discord.com/api/webhooks/1/2", digest: false, health: true }
-`, { TELEGRAM_BOT_TOKEN: 'tg', GITHUB_TOKEN: 'ghp_test' });
+`, { TELEGRAM_BOT_TOKEN: 'tg', GITHUB_TOKEN: 'ghp_test', TELEGRAM_THREAD_ID: '77' });
   assert.equal(cfg.repositories['owner/repo'].digest, false);
+  assert.equal(cfg.repositories['owner/repo'].telegramThreadId, '');
   assert.equal(cfg.telegram.botToken, 'tg');
+  assert.equal(cfg.telegram.threadId, '77');
   assert.equal(cfg.github.token, 'ghp_test');
 });

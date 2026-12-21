@@ -27,7 +27,7 @@ The simplest option: no server, no Cloudflare Worker, no public URL. A GitHub Ac
 
 1. **Add secrets** in your repo: **Settings -> Secrets and variables -> Actions**
    - `DISCORD_WEBHOOK_URL` (Discord channel webhook), and/or
-   - `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`
+   - `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` (+ optional `TELEGRAM_THREAD_ID` for a forum topic / `message_thread_id`)
 2. **Add a workflow** `.github/workflows/notify.yml`:
 
 ```yaml
@@ -69,7 +69,7 @@ The simplest option: no server, no Cloudflare Worker, no public URL. A GitHub Ac
 
 1. **Add secrets** in your repo: **Settings -> Secrets and variables -> Actions**
    - `DISCORD_WEBHOOK_URL` (Discord channel webhook), and/or
-   - `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`
+   - `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` (+ optional `TELEGRAM_THREAD_ID` for a forum topic / `message_thread_id`)
 2. **Add a workflow** `.github/workflows/notify.yml`:
 
 ```yaml

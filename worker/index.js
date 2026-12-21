@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Cloudflare Workers entrypoint for the GitHub -> Discord/Telegram notification gateway.
  *
  * Hosted, stateless, real-time mode: one deployment receives webhooks for the
@@ -28,7 +28,9 @@ let cachedConfig;
 class ConfigError extends Error {}
 
 function asString(value) {
-  return typeof value === 'string' ? value.trim() : '';
+  if (typeof value === 'string') return value.trim();
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  return '';
 }
 
 export function loadConfig(env) {
@@ -49,7 +51,8 @@ export function loadConfig(env) {
 
   const telegram = {
     botToken: asString(parsed?.telegram?.botToken || env.TELEGRAM_BOT_TOKEN),
-    chatId: asString(parsed?.telegram?.chatId || env.TELEGRAM_CHAT_ID)
+    chatId: asString(parsed?.telegram?.chatId || env.TELEGRAM_CHAT_ID),
+    threadId: asString(parsed?.telegram?.threadId || parsed?.telegram?.message_thread_id || env.TELEGRAM_THREAD_ID || env.TELEGRAM_MESSAGE_THREAD_ID)
   };
 
   const repositories = {};
@@ -60,17 +63,26 @@ export function loadConfig(env) {
     // Backward compat: "owner/repo": "https://discord-webhook"
     if (typeof entry === 'string') {
       const discord = asString(entry);
-      if (discord.startsWith('https://')) repositories[name] = { discord, telegram: '' };
+      if (discord.startsWith('https://')) repositories[name] = { discord, telegram: '', telegramThreadId: '' };
       continue;
     }
 
     if (!entry || typeof entry !== 'object') continue;
     const discord = asString(entry.discord || entry.webhook || entry.discordWebhook || entry.url);
-    const telegramChatId = asString(entry.telegram || entry.telegramChatId || entry.chatId);
+    const telegramObj = entry.telegram && typeof entry.telegram === 'object' ? entry.telegram : null;
+    const telegramChatId = asString(
+      (telegramObj ? (telegramObj.chatId || telegramObj.chat_id) : entry.telegram) ||
+      entry.telegramChatId || entry.chatId
+    );
+    const telegramThreadId = asString(
+      (telegramObj ? (telegramObj.threadId || telegramObj.message_thread_id || telegramObj.thread_id) : '') ||
+      entry.telegramThreadId || entry.threadId || entry.message_thread_id
+    );
     if ((discord && discord.startsWith('https://')) || telegramChatId) {
       repositories[name] = {
         discord: discord.startsWith('https://') ? discord : '',
-        telegram: telegramChatId
+        telegram: telegramChatId,
+        telegramThreadId
       };
     }
   }
@@ -236,12 +248,12 @@ function embedsToTelegramText(embeds, repoName) {
     const desc = embed.description ? escapeHtml(stripEmoji(embed.description)).slice(0, 1200) : '';
     const url = embed.url ? `\n${escapeHtml(embed.url)}` : '';
     const fields = (embed.fields || []).slice(0, 8)
-      .map((field) => `• <b>${escapeHtml(field.name || '')}:</b> ${escapeHtml(String(field.value ?? ''))}`)
+      .map((field) => `â€¢ <b>${escapeHtml(field.name || '')}:</b> ${escapeHtml(String(field.value ?? ''))}`)
       .join('\n');
     lines.push([title, desc, fields].filter(Boolean).join('\n') + url);
   }
   const header = repoName ? `<b>${escapeHtml(repoName)}</b>\n\n` : '';
-  return header + lines.join('\n\n—\n\n');
+  return header + lines.join('\n\nâ€”\n\n');
 }
 
 function chunkText(text, max = TELEGRAM_MAX) {
@@ -300,7 +312,7 @@ async function sendTelegramChunk(botToken, chatId, text) {
   return false;
 }
 
-async function deliverNotification({ repoCfg, telegramBotToken, defaultChatId, embeds, repoName }) {
+async function deliverNotification({ repoCfg, telegramBotToken, defaultChatId, defaultThreadId, embeds, repoName }) {
   const tasks = [];
 
   if (repoCfg.discord) {
@@ -313,10 +325,11 @@ async function deliverNotification({ repoCfg, telegramBotToken, defaultChatId, e
   }
 
   const chatId = repoCfg.telegram || defaultChatId;
+  const threadId = repoCfg.telegramThreadId || defaultThreadId;
   if (telegramBotToken && chatId) {
     const text = embedsToTelegramText(embeds, repoName);
     tasks.push(
-      sendTelegram(telegramBotToken, chatId, text).then((ok) => {
+      sendTelegram(telegramBotToken, chatId, text, threadId).then((ok) => {
         if (!ok) console.error(`Telegram delivery failed for ${repoName}`);
         return { channel: 'telegram', ok };
       })
@@ -399,6 +412,7 @@ async function handleGithub(request, env, ctx) {
       repoCfg,
       telegramBotToken: config.telegram.botToken,
       defaultChatId: config.telegram.chatId,
+      defaultThreadId: config.telegram.threadId,
       embeds,
       repoName
     })

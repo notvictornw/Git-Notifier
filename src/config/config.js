@@ -1,4 +1,4 @@
-import fs from 'fs';
+﻿import fs from 'fs';
 import path from 'path';
 import YAML from 'yaml';
 import logger from '../utilities/logger.js';
@@ -6,7 +6,9 @@ import logger from '../utilities/logger.js';
 const configPath = process.env.CONFIG_PATH || path.join(process.cwd(), 'config.yml');
 
 function asString(value) {
-  return typeof value === 'string' ? value.trim() : '';
+  if (typeof value === 'string') return value.trim();
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  return '';
 }
 
 function asBool(value, fallback = false) {
@@ -38,7 +40,7 @@ function normalizeRepoConfig(repo, value) {
       logger.warn(`Skipping invalid webhook URL for repository: ${repo}`);
       return null;
     }
-    return { name, discord, telegram: '', digest: true, health: true };
+    return { name, discord, telegram: '', telegramThreadId: '', digest: true, health: true };
   }
 
   if (!value || typeof value !== 'object') {
@@ -47,7 +49,9 @@ function normalizeRepoConfig(repo, value) {
   }
 
   const discord = asString(value.discord || value.webhook || value.discordWebhook || value.url);
-  const telegram = asString(value.telegram || value.telegramChatId || value.chatId);
+  const telegramObj = value.telegram && typeof value.telegram === 'object' ? value.telegram : null;
+  const telegram = asString((telegramObj ? (telegramObj.chatId || telegramObj.chat_id) : value.telegram) || value.telegramChatId || value.chatId);
+  const telegramThreadId = asString(telegramObj ? (telegramObj.threadId || telegramObj.message_thread_id || telegramObj.messageThreadId) : (value.telegramThreadId || value.message_thread_id || value.messageThreadId));
   if (discord && !discord.startsWith('https://')) {
     logger.warn(`Skipping invalid Discord webhook URL for repository: ${repo}`);
     return null;
@@ -58,6 +62,7 @@ function normalizeRepoConfig(repo, value) {
     name,
     discord,
     telegram,
+    telegramThreadId,
     digest: asBool(value.digest, true),
     health: asBool(value.health, true),
     labels: Array.isArray(value.labels) ? value.labels.map(asString).filter(Boolean) : [],
@@ -127,6 +132,7 @@ try {
 
   const telegramToken = asString(parsed.telegram?.botToken || process.env.TELEGRAM_BOT_TOKEN);
   const telegramChatId = asString(parsed.telegram?.chatId || process.env.TELEGRAM_CHAT_ID);
+  const telegramThreadId = asString(parsed.telegram?.threadId || parsed.telegram?.message_thread_id || process.env.TELEGRAM_THREAD_ID || process.env.TELEGRAM_MESSAGE_THREAD_ID);
 
   const digest = {
     enabled: asBool(parsed.digest?.enabled, false),
@@ -154,7 +160,7 @@ try {
       graphqlUrl: asString(parsed.github?.graphqlUrl || process.env.GITHUB_GRAPHQL_URL || 'https://api.github.com/graphql'),
       app: { appId, installationId, privateKey }
     },
-    telegram: { botToken: telegramToken, chatId: telegramChatId },
+    telegram: { botToken: telegramToken, chatId: telegramChatId, threadId: telegramThreadId },
     digest,
     dashboard,
     notifications,

@@ -44,18 +44,23 @@ function chunkText(text, max = 3900) {
   return chunks;
 }
 
-export async function sendMessage({ chatId, text, parseMode = 'HTML', disableWebPagePreview = true }) {
+export async function sendMessage({ chatId, text, parseMode = 'HTML', disableWebPagePreview = true, threadId }) {
   const target = chatId || getDefaultChatId();
   if (!target) throw new Error('No Telegram chatId configured');
   const chunks = chunkText(text);
   let last;
   for (const chunk of chunks) {
-    last = await tg('sendMessage', {
+    const body = {
       chat_id: target,
       text: chunk,
       parse_mode: parseMode,
       disable_web_page_preview: disableWebPagePreview
-    });
+    };
+    if (threadId !== undefined && threadId !== null && String(threadId) !== '') {
+      const n = Number(threadId);
+      body.message_thread_id = Number.isFinite(n) ? n : threadId;
+    }
+    last = await tg('sendMessage', body);
   }
   return last;
 }

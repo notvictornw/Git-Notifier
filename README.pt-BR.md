@@ -25,7 +25,7 @@ Evento do GitHub -> Git Notifier (roteia + formata) -> Discord / Telegram
 
 A forma mais simples. Sem servidor, sem endpoint público, sem Cloudflare.
 
-1. No seu repositório GitHub: **Settings -> Secrets and variables -> Actions** -> crie o secret DISCORD_WEBHOOK_URL (URL do webhook do canal Discord). (Opcional: TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID.)
+1. No seu repositório GitHub: **Settings -> Secrets and variables -> Actions** -> crie o secret DISCORD_WEBHOOK_URL (URL do webhook do canal Discord). (Opcional: TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID + TELEGRAM_THREAD_ID opcional para t?pico de f?rum / message_thread_id.)
 2. Crie o arquivo .github/workflows/notify.yml:
 
 `yaml

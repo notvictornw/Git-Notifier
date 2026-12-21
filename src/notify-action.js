@@ -74,7 +74,8 @@ function loadConfig() {
 
   const telegram = {
     botToken: asString(parsed?.telegram?.botToken || process.env.TELEGRAM_BOT_TOKEN),
-    chatId: asString(parsed?.telegram?.chatId || process.env.TELEGRAM_CHAT_ID)
+    chatId: asString(parsed?.telegram?.chatId || process.env.TELEGRAM_CHAT_ID),
+    threadId: asString(parsed?.telegram?.threadId || parsed?.telegram?.message_thread_id || process.env.TELEGRAM_THREAD_ID || process.env.TELEGRAM_MESSAGE_THREAD_ID)
   };
 
   const repositories = {};
@@ -95,12 +96,17 @@ function loadConfig() {
       (telegramObj ? (telegramObj.chatId || telegramObj.chat_id) : entry.telegram) ||
       entry.telegramChatId || entry.chatId
     );
+    const telegramThreadId = asString(
+      (telegramObj ? (telegramObj.threadId || telegramObj.message_thread_id || telegramObj.messageThreadId) : '') ||
+      entry.telegramThreadId || entry.message_thread_id || entry.threadId
+    );
     const telegramBotToken = asString(telegramObj ? (telegramObj.botToken || telegramObj.bot_token || telegramObj.token) : '');
     if ((discord && discord.startsWith('https://')) || telegramChatId || telegramBotToken) {
       repositories[name] = {
         discord: discord.startsWith('https://') ? discord : '',
         telegram: telegramChatId,
-        telegramBotToken
+        telegramBotToken,
+        telegramThreadId
       };
     }
   }
@@ -108,9 +114,11 @@ function loadConfig() {
   // Zero-config fallback: env-only destination for the current repo (or any repo).
   const fallbackDiscord = asString(process.env.DISCORD_WEBHOOK_URL);
   const fallbackTelegramChat = asString(process.env.TELEGRAM_TARGET_CHAT_ID || process.env.TELEGRAM_CHAT_ID);
+  const fallbackTelegramThread = asString(process.env.TELEGRAM_THREAD_ID || process.env.TELEGRAM_MESSAGE_THREAD_ID);
   const fallback = {
     discord: fallbackDiscord.startsWith('https://') ? fallbackDiscord : '',
-    telegram: fallbackTelegramChat
+    telegram: fallbackTelegramChat,
+    telegramThreadId: fallbackTelegramThread
   };
 
   const allowedBranchesRaw = asString(process.env.NOTIFY_BRANCHES);
@@ -232,21 +240,26 @@ function chunkText(text, max = TELEGRAM_MAX) {
   return chunks;
 }
 
-async function sendTelegram(botToken, chatId, text) {
+async function sendTelegram(botToken, chatId, text, threadId) {
   for (const chunk of chunkText(text)) {
-    const ok = await sendTelegramChunk(botToken, chatId, chunk);
+    const ok = await sendTelegramChunk(botToken, chatId, chunk, threadId);
     if (!ok) return false;
   }
   return true;
 }
 
-async function sendTelegramChunk(botToken, chatId, text) {
+async function sendTelegramChunk(botToken, chatId, text, threadId) {
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     try {
+      const body = { chat_id: chatId, text, parse_mode: 'HTML', disable_web_page_preview: true };
+      if (threadId !== undefined && threadId !== null && String(threadId).trim() !== '') {
+        const n = Number(threadId);
+        body.message_thread_id = Number.isFinite(n) ? n : threadId;
+      }
       const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML', disable_web_page_preview: true })
+        body: JSON.stringify(body)
       });
       const data = await response.json().catch(() => ({}));
       if (response.ok && data.ok) return true;
@@ -275,20 +288,25 @@ function resolveTarget(repoName, config) {
   if (wildcard) return wildcard;
   // env-only fallback
   if (config.fallback.discord || (config.telegram.botToken && (config.fallback.telegram || config.telegram.chatId))) {
-    return { discord: config.fallback.discord, telegram: config.fallback.telegram };
+    return {
+      discord: config.fallback.discord,
+      telegram: config.fallback.telegram,
+      telegramThreadId: config.fallback.telegramThreadId
+    };
   }
   return null;
 }
 
-async function deliver({ target, telegramBotToken, defaultChatId, embeds, repoName }) {
+async function deliver({ target, telegramBotToken, defaultChatId, defaultThreadId, embeds, repoName }) {
   const tasks = [];
   if (target.discord) {
     tasks.push(postEmbeds(target.discord, embeds).then((ok) => ({ channel: 'discord', ok })));
   }
   const chatId = target.telegram || defaultChatId;
+  const threadId = target.telegramThreadId || defaultThreadId;
   if (telegramBotToken && chatId) {
     const text = embedsToTelegramText(embeds, repoName);
-    tasks.push(sendTelegram(telegramBotToken, chatId, text).then((ok) => ({ channel: 'telegram', ok })));
+    tasks.push(sendTelegram(telegramBotToken, chatId, text, threadId).then((ok) => ({ channel: 'telegram', ok })));
   }
   if (!tasks.length) return [];
   return Promise.all(tasks);
@@ -358,6 +376,7 @@ export async function dispatchActionEvent({
     target,
     telegramBotToken,
     defaultChatId: telegramChatId,
+    defaultThreadId: config.telegram.threadId,
     embeds,
     repoName
   });

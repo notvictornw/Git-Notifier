@@ -143,9 +143,16 @@ function dashboardHtml() {
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s='') => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function safeHref(url){
+  try {
+    const u = new URL(String(url||''), window.location.origin);
+    if (u.protocol === 'https:' || u.protocol === 'http:') return u.href;
+  } catch {}
+  return '';
+}
 function scoreClass(s){ return s>=80?'ok':s>=50?'warn':'bad'; }
 function fmtDate(s){ if(!s) return '-'; const d=new Date(s); return isNaN(d)?esc(s):d.toLocaleString(); }
-function link(url, text){ return url ? '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(text)+'</a>' : esc(text); }
+function link(url, text){ const href = safeHref(url); return href ? '<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+esc(text)+'</a>' : esc(text); }
 function table(rows, cols){ if(!rows.length) return '<div class="empty">None 🎉</div>'; return '<table><thead><tr>'+cols.map(c=>'<th>'+esc(c.h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+c.f(r)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'; }
 async function getJSON(url, opts){ const r = await fetch(url, opts); const t = await r.text(); let d; try{ d=JSON.parse(t);}catch{ throw new Error('Bad JSON: '+t.slice(0,200)); } if(!r.ok || d.ok===false) throw new Error(d.error || r.statusText); return d; }
 async function loadRepos(){ const d = await getJSON('/api/repos'); const sel=$('repoSelect'); const current=sel.value; sel.innerHTML='<option value="">All repositories</option>'+d.repos.map(r=>'<option value="'+esc(r.name)+'">'+esc(r.name)+'</option>').join(''); sel.value=current; }

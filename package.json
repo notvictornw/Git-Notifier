@@ -27,7 +27,9 @@
     "setup": "node src/setup.js",
     "health": "node src/cli.js health",
     "digest": "node src/cli.js digest",
-    "digest:send": "node src/cli.js digest --send"
+    "digest:send": "node src/cli.js digest --send",
+    "release": "semantic-release",
+    "release:dry": "semantic-release --dry-run"
   },
   "keywords": [
     "github",
@@ -47,7 +49,8 @@
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
-    "nodemon": "^3.1.14"
+    "nodemon": "^3.1.14",
+    "semantic-release": "25.0.9"
   },
   "overrides": {
     "minimatch": "11.0.10"
